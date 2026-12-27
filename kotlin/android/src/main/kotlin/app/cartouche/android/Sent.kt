@@ -327,6 +327,10 @@ internal object Sent {
     @Serializable
     class LabelPicture(val path: String, val width: Int, val height: Int) : Wired
 
+    /** A text about background shaders: a shader's [source], its [name] and its description [about]; or the gallery's list. */
+    @Serializable
+    class ShaderText(val name: String, val source: String, val about: String) : Wired
+
     @Serializable
     class ArtAnswer(val art: Art) : Wired
 

@@ -175,7 +175,7 @@ material is a set of pipelines the driver compiles and keeps.
   model fades: `ModelFade.FADING` (`app/carousel/models/model_fade.gd`) pairs them. A shader for models that can
   fade needs both files and its pair there.
 - The look's own shaders are beside what they draw: `satin_panel.gdshader`, `cyclorama.gdshader`,
-  `pixel_veil.gdshader` and `shader_wall.gdshader` in `app/studio/`, the rail's in `app/studio/rail/`. A parameter taken from the palette is set
+  `pixel_veil.gdshader`, `shader_wall.gdshader` and `own_shader.gdshader` in `app/studio/`, the rail's in `app/studio/rail/`. A parameter taken from the palette is set
   again in `_notification(NOTIFICATION_THEME_CHANGED)`.
 - No test compiles a shader, and a headless run draws nothing: after changing one, run the app, show what it
   draws, and look for SHADER ERROR in the output.
@@ -230,7 +230,7 @@ translucent frost), text in Plus Jakarta Sans and IBM Plex Mono. Use the piece l
 | A material behind a container | `SatinPanel`, its `look` a `StudioMaterial.Look` (`SATIN`, `FROST`, `KEY`, `PLUS`, `FOCUS`) |
 | A material behind pieces a control draws itself | `SatinPanel.Backing` |
 | A material on Godot's own buttons, fields, cards | `SatinStyle.apply_to` |
-| The backdrop | `Cyclorama`: the theme's wall and the pixel veil over it, or the wall a shader draws (`ShaderWall`) |
+| The backdrop | `Cyclorama`: the theme's wall and the pixel veil over it, or the wall a shader draws (`ShaderWall`), or a shader the player brought in (`OwnShader`, see [adding-a-background.md](adding-a-background.md#the-players-own-shaders)) |
 | Button hints | `ButtonHint` children of the one `HintRow` |
 | Text at the design's exact width | `StudioText.of(role, text)`, then `fit(room)` and `draw(canvas, at, color)`; `StudioLabel` and `StudioPill` for a theme label and a line on a frost pill |
 | A console's logo | `LogoView.show_logo(LogoView.Slot.RAIL_TILE, folder)` |

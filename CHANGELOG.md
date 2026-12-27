@@ -9,6 +9,8 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 - Moving backgrounds drawn by shaders: eight gradients and nine patterns over them, in the selected console's colours or
   one of six palettes, at the speed and strength you like (Settings, Background).
+- Your own background shaders (Settings, Background, Your shaders): browse shader.gallery, open a GLSL file or paste one,
+  move the sliders its author gave it, its colours, speed and strength, and save what you made as a variation.
 - Five more themes: Midnight, Pine, Plum, Blossom and Mint (Settings, Theme).
 
 ## [0.6.1] - 2026-12-08

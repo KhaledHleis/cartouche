@@ -19,6 +19,12 @@ const NAMES: Dictionary[StringName, String] = {&"light": "Light", &"dark": "Dark
 static var choice := &"light"
 ## The wall drawn in it: the theme's own, or a shader's.
 static var wall := ShaderWall.new()
+## The player's own shader drawn over the theme in that wall's place; none: the wall.
+static var own: OwnShader
+## What draws [member own].
+static var canvas: GlslCanvas
+## What the chip's compiler said against the last shader it refused, for the traces.
+static var refusal := ""
 ## Whether it moves behind the screens: the pixel veil over the theme's own wall, or the shader's wall. A fresh
 ## install's backdrop is shown until the stored one is read, before the first frame.
 static var veil := true
@@ -63,9 +69,30 @@ static func palette_of(chosen: StringName) -> Palette:
 	return Palette.named(chosen)
 
 
+## Shows the player's shader [param shader] on every screen at once, or the wall again (none). Returns why it cannot be
+## shown, what was shown staying, or nothing: a shader the chip refuses never replaces one that works.
+static func show_own(shader: OwnShader) -> String:
+	var drawn: GlslCanvas
+	if shader:
+		var read := shader.glsl()
+		if read.problem:
+			return read.problem
+		drawn = GlslCanvas.new()
+		if not drawn.compile(read, DisplayServer.window_get_size()):
+			refusal = drawn.said
+			return "This shader does not work on this device"
+	var before := canvas
+	own = shader
+	canvas = drawn
+	Cyclorama.show_own()
+	if before:
+		before.release()
+	return ""
+
+
 ## Whether the baked studio is the wall shown, with its lights: the rail lays its pool on it alone.
 static func shows_studio() -> bool:
-	return palette.wall == &"studio" and not wall.is_drawn()
+	return palette.wall == &"studio" and not wall.is_drawn() and not own
 
 
 ## Shows the device's theme again when it changed and the backdrop follows it.

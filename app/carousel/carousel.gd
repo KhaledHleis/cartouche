@@ -339,6 +339,10 @@ func _ready() -> void:
 	var stored := android.backdrop()
 	Diagnostics.trace("backdrop", "%s; the system's theme dark=%s, followed=%s" % [Backdrop.show(stored.backdrop,
 		stored.pixel_veil, ShaderWall.of(stored)), Backdrop.system_dark.call(), DisplayServer.is_dark_mode_supported()])
+	ShaderShelf.current = ShaderShelf.of(android.kept_shaders())
+	var refused := Backdrop.show_own(ShaderShelf.current.shown)
+	if refused:
+		Diagnostics.trace("backdrop", "the player's shader is not shown: %s" % refused)
 	# Asked first, its art looked for as soon as it is sent: the plugin reads the library while the
 	# scene sets itself up.
 	android.art_changed.connect(_on_art_changed)

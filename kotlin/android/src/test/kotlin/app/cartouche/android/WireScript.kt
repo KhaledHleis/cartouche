@@ -63,6 +63,7 @@ internal object WireScript {
             Root(Sent.LabelVariants.serializer(), answer = true),
             Root(Sent.Renamed.serializer(), answer = true),
             Root(Sent.LabelPicture.serializer(), answer = true),
+            Root(Sent.ShaderText.serializer(), answer = true),
             Root(Sent.ArtAnswer.serializer(), answer = true),
             Root(Sent.ServerShelf.serializer(), answer = true),
             Root(Sent.ServerLink.serializer(), answer = true),

@@ -2,21 +2,30 @@
 class_name WallScreen
 extends Page
 ## "Which background?": a row for each setting of the wall ([WallRow]), over the wall itself, which shows each value as
-## soon as it is gone to. The rows that would change nothing now are left out ([method ShaderWall.settings]). B goes back.
+## soon as it is gone to. The rows that would change nothing now are left out ([method ShaderWall.settings]). The first
+## line opens the player's own shaders ([constant OWN] is answered), which stand in for the wall: with one shown, the other
+## rows are left out. B goes back.
 
 ## The setting [param key] goes to [param value].
 signal changed(key: StringName, value: StringName)
+
+## Answered when the player's own shaders are asked for.
+const OWN := &"own"
 
 ## Left or right on a row: a stick held sends a stream of events, only its push is a step.
 var _way := HeldDirection.new({&"ui_left": -1, &"ui_right": 1})
 
 @onready var _rows: VBoxContainer = %Rows
+@onready var _own: ShaderRow = %Own
 
 
 func _ready() -> void:
 	add_to_group(SoundEffects.MOVES)
-	for row: WallRow in _rows.get_children():
+	for row in _wall_rows():
 		row.stepped.connect(_on_stepped)
+	_own.pressed.connect(func() -> void:
+		Sounds.play(SoundEffects.Cue.SELECT)
+		done.emit(OWN))
 
 
 func _input(event: InputEvent) -> void:
@@ -40,8 +49,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## The rows as the wall shown has them.
 func refresh() -> void:
-	var shown := Backdrop.wall.settings(Backdrop.veil)
-	for row: WallRow in _rows.get_children():
+	_own.text = tr("Your shaders")
+	_own.value = Backdrop.own.name if Backdrop.own else tr("No shader")
+	var shown: Array[StringName] = []
+	if not Backdrop.own:
+		shown = Backdrop.wall.settings(Backdrop.veil)
+	for row in _wall_rows():
 		row.value = Backdrop.wall.get(row.key)
 		row.visible = row.key in shown
 	var focused := get_viewport().gui_get_focus_owner()
@@ -49,9 +62,19 @@ func refresh() -> void:
 		(_rows.get_child(0) as Control).grab_focus()
 
 
-func _open(_request: Variant) -> void:
+## Opens on the first setting, or on the player's own shaders when [param request] is [constant OWN] or one is shown.
+func _open(request: Variant) -> void:
 	refresh()
-	(_rows.get_child(0) as Control).grab_focus()
+	if Backdrop.own or request == OWN:
+		_own.grab_focus()
+	else:
+		_wall_rows()[0].grab_focus()
+
+
+func _wall_rows() -> Array[WallRow]:
+	var rows: Array[WallRow] = []
+	rows.assign(_rows.get_children().filter(func(row: Node) -> bool: return row is WallRow))
+	return rows
 
 
 func _on_stepped(key: StringName, value: StringName) -> void:

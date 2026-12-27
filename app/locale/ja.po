@@ -963,3 +963,66 @@ msgstr "中間"
 
 msgid "Strong"
 msgstr "濃い"
+
+msgid "Your shaders"
+msgstr "自分のシェーダー"
+
+msgid "No shader"
+msgstr "シェーダーなし"
+
+msgid "Browse shader.gallery"
+msgstr "shader.gallery を見る"
+
+msgid "Open a GLSL file"
+msgstr "GLSL ファイルを開く"
+
+msgid "Paste GLSL copied from a page"
+msgstr "ページからコピーした GLSL を貼り付け"
+
+msgid "Reading shader.gallery…"
+msgstr "shader.gallery を読み込み中…"
+
+msgid "One moment…"
+msgstr "お待ちください…"
+
+msgid "shader.gallery cannot be reached"
+msgstr "shader.gallery に接続できません"
+
+msgid "This file cannot be read"
+msgstr "このファイルは読み込めません"
+
+msgid "Shader"
+msgstr "シェーダー"
+
+msgid "Strength"
+msgstr "強さ"
+
+msgid "Save as a variation"
+msgstr "バリエーションとして保存"
+
+msgid "Put everything back"
+msgstr "すべて元に戻す"
+
+msgid "Remove this shader"
+msgstr "このシェーダーを削除"
+
+msgid "Press again to remove it"
+msgstr "もう一度押すと削除します"
+
+msgid "The shader's own"
+msgstr "シェーダーの色"
+
+msgid "This shader is too long"
+msgstr "このシェーダーは長すぎます"
+
+msgid "This shader needs pictures, which a background cannot have"
+msgstr "画像を使うシェーダーは背景にできません"
+
+msgid "This shader asks for something a background cannot give"
+msgstr "このシェーダーに必要な情報を背景では渡せません"
+
+msgid "This is not a GLSL fragment shader"
+msgstr "GLSL のフラグメントシェーダーではありません"
+
+msgid "This shader does not work on this device"
+msgstr "このシェーダーはこの端末では動きません"

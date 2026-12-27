@@ -967,3 +967,66 @@ msgstr "Media"
 
 msgid "Strong"
 msgstr "Forte"
+
+msgid "Your shaders"
+msgstr "I tuoi shader"
+
+msgid "No shader"
+msgstr "Nessuno shader"
+
+msgid "Browse shader.gallery"
+msgstr "Sfoglia shader.gallery"
+
+msgid "Open a GLSL file"
+msgstr "Apri un file GLSL"
+
+msgid "Paste GLSL copied from a page"
+msgstr "Incolla GLSL copiato da una pagina"
+
+msgid "Reading shader.gallery…"
+msgstr "Lettura di shader.gallery…"
+
+msgid "One moment…"
+msgstr "Un momento…"
+
+msgid "shader.gallery cannot be reached"
+msgstr "shader.gallery non è raggiungibile"
+
+msgid "This file cannot be read"
+msgstr "Impossibile leggere questo file"
+
+msgid "Shader"
+msgstr "Shader"
+
+msgid "Strength"
+msgstr "Intensità"
+
+msgid "Save as a variation"
+msgstr "Salva come variante"
+
+msgid "Put everything back"
+msgstr "Ripristina tutto"
+
+msgid "Remove this shader"
+msgstr "Rimuovi questo shader"
+
+msgid "Press again to remove it"
+msgstr "Premi di nuovo per rimuoverlo"
+
+msgid "The shader's own"
+msgstr "Quelli dello shader"
+
+msgid "This shader is too long"
+msgstr "Questo shader è troppo lungo"
+
+msgid "This shader needs pictures, which a background cannot have"
+msgstr "Questo shader richiede immagini, che uno sfondo non può avere"
+
+msgid "This shader asks for something a background cannot give"
+msgstr "Questo shader chiede qualcosa che uno sfondo non può fornire"
+
+msgid "This is not a GLSL fragment shader"
+msgstr "Questo non è un fragment shader GLSL"
+
+msgid "This shader does not work on this device"
+msgstr "Questo shader non funziona su questo dispositivo"

@@ -8,7 +8,7 @@ extends RefCounted
 enum At {
 	NO_CONSOLE, CONSOLES, GAMES, SEARCH, PROPERTIES, LABELS, FRAMING, NAMING, ORDER, ORDER_HOLDING, FORM, FORM_LIST,
 	FORM_MODELS, CONFIRM, PLACING, SETTINGS, SETTINGS_PAGE, SHELF, SHELF_SEARCH, SERVER, PAIRING, CLOSE_UP, GAME_CLOSE_UP,
-	CREDITS, WALL,
+	CREDITS, WALL, SHADERS, SHADER_TUNE,
 }
 ## UP is up pressed and LET_UP up let go (the "+" ball lives between the two); the next seven are fingers on the
 ## console or the game in the middle, beside it, held on it, flicked up from it, then dragged left or right; the next
@@ -155,10 +155,17 @@ const TABLE: Array[Array] = [
 	[At.SETTINGS, Press.A, "Credits", Do.GO, At.CREDITS, "", "W story credits"],
 	[At.CREDITS, Press.B, "", Do.GO, At.SETTINGS, "Credits", "W story credits"],
 	[At.SETTINGS, Press.A, "Wall", Do.GO, At.WALL, "", "C ScreenFlow._settings_menu"],
+	[At.WALL, Press.A, "Own", Do.GO, At.SHADERS, "", "C ScreenFlow._own_shaders"],
 	[At.WALL, Press.A, "", Do.GO, At.WALL, "", "C WallRow.step"],
 	[At.WALL, Press.LEFT, "", Do.GO, At.WALL, "", "C WallScreen._input"],
 	[At.WALL, Press.RIGHT, "", Do.GO, At.WALL, "", "C WallScreen._input"],
 	[At.WALL, Press.B, "", Do.GO, At.SETTINGS, "Wall", "C WallScreen._unhandled_input"],
+	[At.SHADERS, Press.LEFT, "", Do.GO, At.SHADERS, "", "C ShaderListScreen._input"],
+	[At.SHADERS, Press.RIGHT, "", Do.GO, At.SHADERS, "", "C ShaderListScreen._input"],
+	[At.SHADERS, Press.B, "", Do.GO, At.WALL, "Own", "C ShaderListScreen._unhandled_input"],
+	[At.SHADER_TUNE, Press.LEFT, "", Do.GO, At.SHADER_TUNE, "", "C ShaderTuneScreen._input"],
+	[At.SHADER_TUNE, Press.RIGHT, "", Do.GO, At.SHADER_TUNE, "", "C ShaderTuneScreen._input"],
+	[At.SHADER_TUNE, Press.B, "", Do.GO, At.SHADERS, "", "C ShaderTuneScreen._unhandled_input"],
 	[At.SETTINGS_PAGE, Press.A, "", Do.CHOOSE_ON_PAGE, At.SETTINGS, "", "W story lissage-bords"],
 	[At.SETTINGS_PAGE, Press.B, "", Do.CLOSE_PAGE, At.SETTINGS, "", "W e6-supprimer-console 2"],
 ]
@@ -178,6 +185,7 @@ const SCREENS: Dictionary[At, String] = {
 	At.FORM_MODELS: "add_console", At.CONFIRM: "confirm", At.PLACING: "", At.SETTINGS: "settings", At.SETTINGS_PAGE: "",
 	At.SHELF: "shelf", At.SHELF_SEARCH: "shelf", At.SERVER: "server", At.PAIRING: "server", At.CLOSE_UP: "close_up",
 	At.GAME_CLOSE_UP: "game_close_up", At.CREDITS: "credits", At.WALL: "wall",
+	At.SHADERS: "shaders", At.SHADER_TUNE: "shader_tune",
 }
 ## The settings' rows that open a page, and that page.
 const PAGES: Dictionary[String, String] = {

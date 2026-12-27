@@ -83,6 +83,7 @@ const LabelVariant := AndroidWire.LabelVariant
 const LabelVariants := AndroidWire.LabelVariants
 const Renamed := AndroidWire.Renamed
 const LabelPicture := AndroidWire.LabelPicture
+const ShaderText := AndroidWire.ShaderText
 const ArtAnswer := AndroidWire.ArtAnswer
 const ServerShelf := AndroidWire.ServerShelf
 const ServerGame := AndroidWire.ServerGame
@@ -505,6 +506,31 @@ func pick_label_picture() -> LabelPicture:
 	return LabelPicture.new(await _request(&"pickLabelPicture"))
 
 
+## The background shaders the player brought in, as [method keep_shaders] was given them, at once: the first frame may
+## show one. [ShaderShelf] reads the text.
+func kept_shaders() -> String:
+	return _query(&"keptShaders", [], "")
+
+
+func keep_shaders(text: String) -> Result:
+	return Result.new(await _request(&"keepShaders", [text]))
+
+
+## Opens the system's picker on files, for a shader; cancelled when the user leaves the picker.
+func pick_shader() -> ShaderText:
+	return ShaderText.new(await _request(&"pickShader"))
+
+
+## shader.gallery's list, in the site's own format; asked only once the player opens it.
+func gallery_shaders() -> ShaderText:
+	return ShaderText.new(await _request(&"galleryShaders"))
+
+
+## shader.gallery's shader [param slug] and its description.
+func gallery_shader(slug: String) -> ShaderText:
+	return ShaderText.new(await _request(&"galleryShader", [slug]))
+
+
 ## Shows the picture picked last on [param game]'s label from now on, as [param framing] frames it.
 func keep_own_label(game: Game, framing: LabelFraming) -> ArtAnswer:
 	return ArtAnswer.new(await _request(&"keepOwnLabel", [game.id, framing.zoom, framing.centre.x, framing.centre.y,
@@ -557,7 +583,7 @@ func _query(method: StringName, args: Array, nothing := "{}") -> String:
 	var value := str(answered) if answered != null else nothing
 	# The catalog's arguments are whole data files, a shelf's view thousands of positions: not
 	# worth formatting (the plugin traces the view's size).
-	if Diagnostics.enabled and method not in [&"loadCatalog", &"browse"]:
+	if Diagnostics.enabled and method not in [&"loadCatalog", &"browse", &"keptShaders"]:
 		Diagnostics.trace("plugin", "%s%s = %s" % [method, args, value])
 	return value
 

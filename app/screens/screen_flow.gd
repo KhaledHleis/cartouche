@@ -29,6 +29,14 @@ signal row_switch_kept(switch: StringName, on: bool)
 ## A setting of the server's games, `notifications` or `after_download`, is kept as [param value].
 signal server_setting_kept(key: StringName, value: Variant)
 
+## The lines of the player's shaders that are no shader ([method _own_shaders]).
+const _NO_SHADER := "none"
+const _FROM_GALLERY := "gallery"
+const _FROM_FILE := "file"
+const _PASTED := "paste"
+## How long after the last slider moved the shaders are kept.
+const _SHELF_KEPT_AFTER_S := 1.5
+
 ## Whether the first launch's welcome waits for a button; off to measure starts.
 @export var welcome_waits := true
 
@@ -72,12 +80,16 @@ var _level_saves := 0
 var _wall_saves := 0
 ## The page in front, the last one opened.
 var _page: Page
+## Runs from the last slider moved to the shelf kept.
+var _shelf_timer := Timer.new()
 
 @onready var _welcome: Welcome = %Welcome
 @onready var _button_style: ButtonStyleScreen = %ButtonStyle
 @onready var _edge_smoothing: EdgeSmoothingScreen = %EdgeSmoothing
 @onready var _backdrop: BackdropScreen = %Backdrop
 @onready var _wall: WallScreen = %Wall
+@onready var _shaders: ShaderListScreen = %Shaders
+@onready var _tune: ShaderTuneScreen = %ShaderTune
 @onready var _permission: CurtainPermission = %Permission
 @onready var _no_console: NoConsole = %NoConsole
 @onready var _add_console: AddConsole = %AddConsole
@@ -94,6 +106,10 @@ func _ready() -> void:
 	_settings.held = _held
 	_settings.sound_level_changed.connect(_change_sound_level)
 	_wall.changed.connect(_change_wall)
+	_tune.moved.connect(func() -> void: _shelf_timer.start(_SHELF_KEPT_AFTER_S))
+	_shelf_timer.one_shot = true
+	_shelf_timer.timeout.connect(_keep_shelf)
+	_tune.add_child(_shelf_timer)
 	_add_console.leaving.connect(func() -> void:
 		if not _add_console.is_editing():
 			form_leaving.emit())
@@ -329,6 +345,139 @@ func _change_wall(key: StringName, value: StringName) -> void:
 		_settings.show_choices(_stored.preferred_region, _stored.language, _stored.after_download)
 
 
+## The player's own shaders until B: one of them shown and its sliders, one brought in, or none.
+func _own_shaders() -> void:
+	var shelf := ShaderShelf.current
+	var note := ""
+	var focus := str(shelf.shown.id) if shelf.shown else ""
+	while true:
+		var asked: String = await _present(_shaders, ShaderListScreen.Offer.new(tr("Your shaders"), note, _shelf_rows(shelf), focus))
+		focus = asked
+		note = ""
+		match asked:
+			"":
+				return
+			_NO_SHADER:
+				Backdrop.show_own(null)
+				shelf.shown = null
+				_keep_shelf()
+				return
+			_FROM_GALLERY:
+				note = await _browse_gallery(shelf)
+			_FROM_FILE:
+				note = await _bring_in(shelf, android.pick_shader)
+			_PASTED:
+				var pasted := AndroidServices.ShaderText.new({"ok": true, "source": DisplayServer.clipboard_get()})
+				note = await _bring_in(shelf, func() -> AndroidServices.ShaderText: return pasted)
+			_:
+				note = tr(Backdrop.show_own(shelf.find(asked.to_int())))
+				if note.is_empty():
+					shelf.shown = Backdrop.own
+					await _tune_shader(shelf)
+		if shelf.shown:
+			focus = str(shelf.shown.id)
+
+
+## The lines of the player's shaders: none, each of them, then the ways to bring one in.
+func _shelf_rows(shelf: ShaderShelf) -> Array[ShaderRow]:
+	var rows: Array[ShaderRow] = [ShaderRow.new(_NO_SHADER, tr("No shader"))]
+	rows[0].ticked = shelf.shown == null
+	for shader in shelf.shaders:
+		var row := ShaderRow.new(str(shader.id), shader.name)
+		row.ticked = shader == shelf.shown
+		rows.append(row)
+	if shelf.shaders.size() < ShaderShelf.MOST:
+		rows.append(ShaderRow.new(_FROM_GALLERY, tr("Browse shader.gallery")))
+		rows.append(ShaderRow.new(_FROM_FILE, tr("Open a GLSL file")))
+		rows.append(ShaderRow.new(_PASTED, tr("Paste GLSL copied from a page")))
+	return rows
+
+
+## shader.gallery's list until B, each shader picked brought in and its sliders shown. Returns why it cannot be read.
+func _browse_gallery(shelf: ShaderShelf) -> String:
+	var listed: Array[AndroidServices.ShaderText] = []
+	_shaders.say(tr("Reading shader.gallery…"))
+	await _shaders.busy_while(func() -> void: listed.append(await android.gallery_shaders()))
+	if listed.is_empty() or not listed[0].ok:
+		return tr("shader.gallery cannot be reached")
+	var parsed: Variant = JSON.parse_string(listed[0].source)
+	var manifest: Dictionary = parsed if parsed is Dictionary else {}
+	var held: Variant = manifest.get("shaders")
+	var slugs: Array = held if held is Array else []
+	if slugs.is_empty():
+		return tr("shader.gallery cannot be reached")
+	slugs.sort()
+	var note := ""
+	var slug := ""
+	while true:
+		var rows: Array[ShaderRow] = []
+		for each: Variant in slugs:
+			rows.append(ShaderRow.new(str(each), str(each).capitalize()))
+		slug = await _present(_shaders, ShaderListScreen.Offer.new("shader.gallery", note, rows, slug))
+		if slug.is_empty():
+			return ""
+		note = await _bring_in(shelf, android.gallery_shader.bind(slug))
+	return ""
+
+
+## Brings in the shader [param from] answers with, shows it and opens its sliders. Returns why it could not, if so.
+func _bring_in(shelf: ShaderShelf, from: Callable) -> String:
+	var came: Array[AndroidServices.ShaderText] = []
+	_shaders.say(tr("One moment…"))
+	await _shaders.busy_while(func() -> void: came.append(await from.call()))
+	if came.is_empty() or not came[0].ok:
+		var code: String = came[0].code if came else ""
+		return "" if code == "cancelled" else tr("shader.gallery cannot be reached") if code == "server_unreachable" \
+			else tr("This file cannot be read")
+	var shader := OwnShader.new()
+	shader.source = came[0].source
+	var about: Variant = JSON.parse_string(came[0].about) if came[0].about else null
+	if about is Dictionary:
+		shader.about = about
+	var problem := Backdrop.show_own(shader)
+	if problem:
+		Diagnostics.trace("backdrop", "%s: %s %s" % [came[0].name, problem, Backdrop.refusal])
+		return tr(problem)
+	shader.about = shader.glsl().described
+	shelf.add(shader, str(shader.about.get("name", came[0].name if came[0].name else tr("Shader"))))
+	shelf.shown = shader
+	await _tune_shader(shelf)
+	return ""
+
+
+## The sliders of the shader shown until B, each variation saved then having its own. The shelf is kept only once the
+## shader has been on screen a while: one that would freeze the graphics chip is not shown again at the next start.
+func _tune_shader(shelf: ShaderShelf) -> void:
+	while true:
+		var shader := shelf.shown
+		var before := shader.copy()
+		var asked: StringName = await _present(_tune, shader)
+		_shelf_timer.stop()
+		match asked:
+			ShaderTuneScreen.VARIATION:
+				var variation := shader.copy()
+				# The shader varied goes back to where it was.
+				shader.stand_as(before)
+				shelf.add(variation, shader.name)
+				shelf.shown = variation
+				Backdrop.show_own(variation)
+				_keep_shelf()
+			ShaderTuneScreen.REMOVE:
+				shelf.remove(shader)
+				Backdrop.show_own(null)
+				_keep_shelf()
+				return
+			_:
+				_keep_shelf()
+				return
+
+
+func _keep_shelf() -> void:
+	var kept := await android.keep_shaders(ShaderShelf.current.written())
+	if not kept.ok:
+		Diagnostics.trace("screens", "shaders not kept (%s): %s" % [kept.code, kept.detail])
+
+
 ## The region labels' images prefer, saved once another is chosen, and shown once saved: the plugin
 ## looks again for the labels it changes.
 func _choose_preferred_region(first_launch := false) -> void:
@@ -374,6 +523,7 @@ func _settings_menu() -> void:
 	var focus := &"button_style"
 	# Rows turned on the card itself: the card stays.
 	var stays := switches + [&"after_download"]
+	var own_asked := &""
 	while true:
 		_settings.row_of(&"server").show_value(ServerScreen.summary(android.server_link()))
 		if focus in stays:
@@ -396,7 +546,10 @@ func _settings_menu() -> void:
 			&"backdrop":
 				await _choose_backdrop()
 			&"wall":
-				await _present(_wall)
+				while await _present(_wall, own_asked) == WallScreen.OWN:
+					own_asked = WallScreen.OWN
+					await _own_shaders()
+				own_asked = &""
 			&"region":
 				await _choose_preferred_region()
 			&"language":

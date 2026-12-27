@@ -138,6 +138,12 @@ internal class Launcher(
         .setType("image/*")
         .let { starting(it) { activity.startActivityForResult(it, requestCode) } }
 
+    /** Shader files have no type of their own: every document is offered. */
+    fun pickShader(activity: Activity, requestCode: Int): Either<LaunchFailure, Unit> = Intent(Intent.ACTION_OPEN_DOCUMENT)
+        .addCategory(Intent.CATEGORY_OPENABLE)
+        .setType("*/*")
+        .let { starting(it) { activity.startActivityForResult(it, requestCode) } }
+
     private inline fun starting(intent: Intent, crossinline start: () -> Unit): Either<LaunchFailure, Unit> = either {
         trace("start") { intent.toUri(Intent.URI_INTENT_SCHEME) }
         catch({ start() }) { e: RuntimeException ->

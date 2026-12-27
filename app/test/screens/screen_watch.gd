@@ -12,7 +12,8 @@ const _PAGES: Dictionary[String, ScreenModel.At] = {
 	"Settings": ScreenModel.At.SETTINGS, "ButtonStyle": ScreenModel.At.SETTINGS_PAGE,
 	"EdgeSmoothing": ScreenModel.At.SETTINGS_PAGE, "Backdrop": ScreenModel.At.SETTINGS_PAGE,
 	"PreferredRegion": ScreenModel.At.SETTINGS_PAGE, "Language": ScreenModel.At.SETTINGS_PAGE, "Server": ScreenModel.At.PAIRING,
-	"Credits": ScreenModel.At.CREDITS, "Wall": ScreenModel.At.WALL,
+	"Credits": ScreenModel.At.CREDITS, "Wall": ScreenModel.At.WALL, "Shaders": ScreenModel.At.SHADERS,
+	"ShaderTune": ScreenModel.At.SHADER_TUNE,
 }
 const _STEPS: Dictionary[DiscProperties.Step, ScreenModel.At] = {
 	DiscProperties.Step.PROPERTIES: ScreenModel.At.PROPERTIES, DiscProperties.Step.LABELS: ScreenModel.At.LABELS,

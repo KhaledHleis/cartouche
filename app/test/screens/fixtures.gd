@@ -448,6 +448,11 @@ class NewDevice extends CarouselFixtures.Scripted:
 	var wall_colour := &"console"
 	var wall_speed := &"normal"
 	var wall_strength := &"medium"
+	## The player's shaders, as kept, how many times they were, and the text of the shader picked or in the gallery.
+	var shaders := ""
+	var shaders_kept := 0
+	var shader_text := "uniform float u_time;\nuniform float u_glow; // default 0.5 (0 to 1)\n" \
+		+ "void main() { gl_FragColor = vec4(u_glow * u_time); }"
 	## The two settings of the server's games, as stored.
 	var notifications := true
 	var after_download := &"wait"
@@ -555,6 +560,28 @@ class NewDevice extends CarouselFixtures.Scripted:
 		for key in ShaderWall.SETTINGS:
 			answer[key] = get(key)
 		return AndroidServices.BackdropAnswer.new(answer)
+
+	func kept_shaders() -> String:
+		return shaders
+
+	func keep_shaders(text: String) -> AndroidServices.Result:
+		var answer := await _answer(Request.KEEP_SHADERS)
+		if answer["ok"]:
+			shaders = text
+			shaders_kept += 1
+		return AndroidServices.Result.new(answer)
+
+	func pick_shader() -> AndroidServices.ShaderText:
+		return AndroidServices.ShaderText.new((await _answer(Request.PICK_SHADER)).merged({"name": "Lamp", "source": shader_text}))
+
+	func gallery_shaders() -> AndroidServices.ShaderText:
+		return AndroidServices.ShaderText.new((await _answer(Request.GALLERY_SHADERS)).merged(
+			{"source": JSON.stringify({"shaders": ["drape", "wax"]})}))
+
+	func gallery_shader(slug: String) -> AndroidServices.ShaderText:
+		return AndroidServices.ShaderText.new((await _answer(Request.GALLERY_SHADER)).merged({"name": slug, "source": shader_text,
+			"about": JSON.stringify({"name": slug.capitalize(), "author": "E. T. Carter", "params": [
+				{"uniform": "u_glow", "label": "Glow", "min": 0.0, "max": 2.0, "step": 0.5, "default": 1.0}]})}))
 
 	func library() -> AndroidServices.LibraryAnswer:
 		await _frames(1)

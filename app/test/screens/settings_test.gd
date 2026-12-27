@@ -11,6 +11,8 @@ func after_test() -> void:
 	Controls.style = &"xbox"
 	Locale.apply("en")
 	Backdrop.show(&"light", true, ShaderWall.new())
+	Backdrop.show_own(null)
+	ShaderShelf.current = ShaderShelf.new()
 	Sounds.level = SoundEffects.LEVELS
 	EdgeSmoothingScreen.smooth(get_viewport(), Viewport.MSAA_4X)
 
@@ -189,15 +191,15 @@ func test_the_wall_shows_and_keeps_each_value_gone_to_and_its_page_shows_only_th
 	assert_bool(await Fixtures.on(self, carousel, "Wall")).is_true()
 	await await_idle_frame()
 	assert_str(_focused()).is_equal("Gradient")
-	assert_array(_rows_shown(carousel)).is_equal(["Gradient"])
+	assert_array(_rows_shown(carousel)).is_equal(["Own", "Gradient"])
 	await Fixtures.action(self, &"ui_right")
 	assert_bool(Backdrop.wall.is_drawn()).is_true()
 	assert_array(device.saves(&"wall_gradient")).is_equal([&"pools"])
-	assert_array(_rows_shown(carousel)).is_equal(["Gradient", "Pattern", "Colour", "Speed"])
+	assert_array(_rows_shown(carousel)).is_equal(["Own", "Gradient", "Pattern", "Colour", "Speed"])
 	await Fixtures.action(self, &"ui_down")
 	await Fixtures.joypad(self, JOY_BUTTON_A)
 	assert_str(Backdrop.wall.wall_pattern).is_equal("dots")
-	assert_array(_rows_shown(carousel)).is_equal(["Gradient", "Pattern", "Colour", "Speed", "Strength"])
+	assert_array(_rows_shown(carousel)).is_equal(["Own", "Gradient", "Pattern", "Colour", "Speed", "Strength"])
 	await Fixtures.action(self, &"ui_left")
 	await Fixtures.action(self, &"ui_left")
 	assert_array(device.saves(&"wall_pattern")).is_equal([&"dots", &"none", &"ripples"])
@@ -216,7 +218,7 @@ func test_a_wall_the_plugin_does_not_save_is_put_back_on_the_screens_and_on_its_
 	await await_idle_frame()
 	assert_array(device.saves(&"wall_gradient")).is_equal([&"pools"])
 	assert_bool(Backdrop.wall.is_drawn()).is_false()
-	assert_array(_rows_shown(carousel)).is_equal(["Gradient"])
+	assert_array(_rows_shown(carousel)).is_equal(["Own", "Gradient"])
 	assert_str((carousel.get_node("%Screens/Wall/Rows/Gradient") as WallRow).value).is_equal("theme")
 	assert_str(_focused()).is_equal("Gradient")
 

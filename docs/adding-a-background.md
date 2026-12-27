@@ -59,3 +59,30 @@ key goes just before it.
 4. **Check.** `GODOT=$GODOT scripts/test_godot.sh res://test/studio res://test/screens`, then run the app with
    `--backdrop=<key>` and look at the consoles, a shelf, the settings and a game's properties, the pixel veil
    moving and still (`--pixel-veil=off`).
+
+## The player's own shaders
+
+**Your shaders**, the first line of the Background page, takes fragment shaders written elsewhere, in the GLSL of a web
+page. Nothing is to be added for one more: a change here is for a shader that should be read and is not.
+
+| Piece | Does |
+|---|---|
+| `GlslSource` | reads a shader and rewrites it as Vulkan's GLSL; its uniforms the app does not feed become sliders (`Knob`), or `problem` says why it cannot be a background |
+| `GlslCanvas` | compiles it as the app runs and draws it in a small texture, through `RenderingDevice` |
+| `OwnShader`, `ShaderShelf` | one shader and where its sliders stand; all of them, in the one text the plugin keeps |
+| `own_shader.gdshader` | lays the picture over the theme's wall, toned so that the text over it reads |
+| `ShaderListScreen`, `ShaderTuneScreen` | the lists, and the sliders over the shader itself |
+| `ShaderStore`, `ShaderGallery` (plugin) | the file kept, and shader.gallery's list and shaders |
+
+- **What is read.** shader.gallery's names (`u_time`, `u_resolution`, `u_palette`), GLSL Sandbox's (`time`,
+  `resolution`) and Shadertoy's (`mainImage`, `iTime`): `GlslSource._FED` lists what feeds each. A shader reading a
+  picture is refused.
+- **Its sliders.** shader.gallery describes them in a file beside each shader. Without a description, the range and the start are
+  guessed from the comment on the uniform's line, such as "default 0.4 (0.1 to 2.0)".
+- **What is left out.** Of the effects shader.gallery lays over a shader, only exposure, contrast and saturation are
+  drawn.
+- **When it is kept.** The shelf is saved a while after the last slider moved, never as a shader first shows: one that
+  hangs the graphics chip is not shown again at the next start.
+
+Check a change with `scripts/test_godot.sh res://test/studio res://test/screens`, then in the app
+with `--shader-file=<path>`: no test compiles a shader.

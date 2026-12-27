@@ -91,17 +91,24 @@ func shape(material: ShaderMaterial) -> void:
 	material.set_shader_parameter(&"strength", _WEIGHT[wall_strength])
 
 
+## The two hues of [param colour], a key of [constant COLOURS]: the lit one, then the deep one; the selected console's
+## gel is [param gel].
+static func hues(colour: StringName, gel: Color) -> Array[Color]:
+	if _HUES.has(colour):
+		var own: Array[Color] = []
+		own.assign(_HUES[colour])
+		return own
+	var lab := StudioMaterial.oklab(gel)
+	var turned := Vector2(lab.y, lab.z).rotated(_GEL_TURN)
+	return [gel, StudioMaterial.srgb(Vector3(lab.x, turned.x, turned.y))]
+
+
 ## The colours to draw it with in [param palette], the selected console's gel being [param gel]: the deep one, the lit
 ## one, the pattern's. Over a dark theme the lit one glows; over a light one it is a tint, under a white pattern.
 func paint(palette: Palette, gel: Color) -> Array[Color]:
-	var hues: Array = _HUES.get(wall_colour, [gel, gel])
-	var lit_hue: Color = hues[0]
-	var deep_hue: Color = hues[1]
-	var lit := StudioMaterial.oklab(lit_hue)
-	var deep := StudioMaterial.oklab(deep_hue)
-	if wall_colour == &"console":
-		var turned := Vector2(deep.y, deep.z).rotated(_GEL_TURN)
-		deep = Vector3(deep.x, turned.x, turned.y)
+	var pair := hues(wall_colour, gel)
+	var lit := StudioMaterial.oklab(pair[0])
+	var deep := StudioMaterial.oklab(pair[1])
 	var ground := StudioMaterial.oklab(palette.veil_base).x
 	if ground < 0.5:
 		var floor_l := clampf(ground * 0.72, 0.13, 0.22)

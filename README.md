@@ -203,6 +203,9 @@ public domain as too simple for copyright; they remain trademarks of their owner
 [Mega Drive](https://commons.wikimedia.org/wiki/File:Sega_genesis_logo.svg),
 [Dreamcast](https://commons.wikimedia.org/wiki/File:Dreamcast_logo_PAL.svg).
 
+The shaders of [shader.gallery](https://shader.gallery), by E. T. Carter, are under the MIT license. None comes with
+Cartouche: the app fetches the one you pick from the site.
+
 ## License
 
 Cartouche is free software under the [GNU GPL v3 or later](LICENSE).

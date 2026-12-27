@@ -1,8 +1,9 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://screens/wall_screen.gd" id="1"]
 [ext_resource type="Script" path="res://screens/wall_row.gd" id="2"]
 [ext_resource type="Script" path="res://screens/button_hint.gd" id="3"]
+[ext_resource type="Script" path="res://screens/shader_row.gd" id="4"]
 [ext_resource type="PackedScene" path="res://studio/hint_row.tscn" id="hint_row"]
 [ext_resource type="Script" path="res://studio/studio_label.gd" id="studio_label"]
 
@@ -51,6 +52,12 @@ offset_bottom = 206.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 14
+
+[node name="Own" type="Button" parent="Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(680, 72)
+layout_mode = 2
+script = ExtResource("4")
 
 [node name="Gradient" type="Control" parent="Rows"]
 custom_minimum_size = Vector2(680, 72)

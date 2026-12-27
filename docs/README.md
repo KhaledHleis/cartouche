@@ -76,6 +76,8 @@ Debug builds read arguments after `--` on a desktop (`$GODOT --path app -- --she
 | `--snapshot=DIR` | desktop only: shows a device's library, settings and labels copied into DIR |
 | `--backdrop=dark` | desktop only: starts on that theme, a key of `Backdrop.NAMES` (`light`, `midnight`, `device`…) |
 | `--wall-gradient=aurora` | desktop only: starts on that background, a key of `ShaderWall.GRADIENTS`; `--wall-pattern=`, `--wall-colour=`, `--wall-speed=` and `--wall-strength=` set its other settings |
+| `--shader-gallery=DIR` | desktop only: what "Browse shader.gallery" reads, a copy of the site's folder of shaders (its manifest, then a folder for each shader); without it the site cannot be reached |
+| `--shader-file=PATH` | desktop only: the file "Open a GLSL file" picks |
 | `--pixel-veil=off` | desktop only: starts with the background still |
 | `--new-games=gba:2` | desktop only: those consoles get a folder, and their first re-read brings that many made-up games (`0`: the folder alone) |
 | `--new-server-games=ps2:2,wii` | desktop only: the made-up server's first two PS2 boxes are new (a dot on each, "+2" on the games' chip), and a console named alone is new on the server's consoles ("+1" on the consoles' chip) |

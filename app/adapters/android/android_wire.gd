@@ -716,6 +716,18 @@ class LabelPicture extends Result:
 		_finish(item)
 
 
+class ShaderText extends Result:
+	var name: String
+	var source: String
+	var about: String
+
+	func _init(item: Dictionary = {}) -> void:
+		super(item)
+		name = item.get("name", "")
+		source = item.get("source", "")
+		about = item.get("about", "")
+
+
 class ArtAnswer extends Result:
 	var art: Art
 
