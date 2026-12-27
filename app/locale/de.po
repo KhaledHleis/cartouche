@@ -453,8 +453,8 @@ msgstr "Hintergrund"
 msgid "Which background?"
 msgstr "Welcher Hintergrund?"
 
-msgid "The background behind every screen. “Like the device” follows the light or dark theme of the system."
-msgstr "Der Hintergrund hinter jedem Bildschirm. „Wie das Gerät“ folgt dem hellen oder dunklen Design des Systems."
+msgid "The colours of every screen. “Like the device” follows the light or dark theme of the system."
+msgstr "Die Farben jedes Bildschirms. „Wie das Gerät“ folgt dem hellen oder dunklen Design des Systems."
 
 msgid "Light"
 msgstr "Hell"
@@ -474,8 +474,8 @@ msgstr "Wie das Gerät"
 msgid "Animated background"
 msgstr "Animierter Hintergrund"
 
-msgid "A veil of pixels drifts behind the screens"
-msgstr "Ein Pixelschleier wogt hinter den Bildschirmen"
+msgid "The background moves behind the screens"
+msgstr "Der Hintergrund bewegt sich hinter den Bildschirmen"
 
 msgid "Coming soon: not fully supported yet"
 msgstr "Bald da: noch nicht vollständig unterstützt"
@@ -900,3 +900,198 @@ msgid "{count} app on the console"
 msgid_plural "{count} apps on the console"
 msgstr[0] "{count} App auf der Konsole"
 msgstr[1] "{count} Apps auf der Konsole"
+
+msgid "Theme"
+msgstr "Design"
+
+msgid "Which theme?"
+msgstr "Welches Design?"
+
+msgid "Midnight"
+msgstr "Mitternacht"
+
+msgid "Pine"
+msgstr "Kiefer"
+
+msgid "Plum"
+msgstr "Pflaume"
+
+msgid "Blossom"
+msgstr "Kirschblüte"
+
+msgid "Mint"
+msgstr "Minze"
+
+msgid "Gradient"
+msgstr "Verlauf"
+
+msgid "Pattern"
+msgstr "Muster"
+
+msgid "Colours"
+msgstr "Farben"
+
+msgid "Speed"
+msgstr "Tempo"
+
+msgid "Pattern strength"
+msgstr "Musterstärke"
+
+msgid "The theme's"
+msgstr "Wie das Design"
+
+msgid "Light pools"
+msgstr "Lichtflecken"
+
+msgid "Marble"
+msgstr "Marmor"
+
+msgid "Sweep"
+msgstr "Lichtkegel"
+
+msgid "Aurora"
+msgstr "Polarlicht"
+
+msgid "Waves"
+msgstr "Wellen"
+
+msgid "Halo"
+msgstr "Lichthof"
+
+msgid "Soft blend"
+msgstr "Sanfter Übergang"
+
+msgid "Corners"
+msgstr "Ecken"
+
+msgid "No pattern"
+msgstr "Kein Muster"
+
+msgid "Dots"
+msgstr "Punkte"
+
+msgid "Grid"
+msgstr "Raster"
+
+msgid "Triangles"
+msgstr "Dreiecke"
+
+msgid "Chladni figures"
+msgstr "Chladni-Figuren"
+
+msgid "Bubbles"
+msgstr "Blasen"
+
+msgid "Ribbons"
+msgstr "Bänder"
+
+msgid "Sparkles"
+msgstr "Funkeln"
+
+msgid "Hexagons"
+msgstr "Sechsecke"
+
+msgid "Ripples"
+msgstr "Wasserringe"
+
+msgid "The console's"
+msgstr "Wie die Konsole"
+
+msgid "Ember"
+msgstr "Glut"
+
+msgid "Deep sea"
+msgstr "Tiefsee"
+
+msgid "Forest"
+msgstr "Wald"
+
+msgid "Violet"
+msgstr "Violett"
+
+msgid "Rose"
+msgstr "Rosé"
+
+msgid "Grey"
+msgstr "Grau"
+
+msgid "Slow"
+msgstr "Langsam"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Fast"
+msgstr "Schnell"
+
+msgid "Faint"
+msgstr "Schwach"
+
+msgid "Medium"
+msgstr "Mittel"
+
+msgid "Strong"
+msgstr "Stark"
+
+msgid "Your shaders"
+msgstr "Deine Shader"
+
+msgid "No shader"
+msgstr "Kein Shader"
+
+msgid "Browse shader.gallery"
+msgstr "shader.gallery durchsuchen"
+
+msgid "Open a GLSL file"
+msgstr "GLSL-Datei öffnen"
+
+msgid "Paste GLSL copied from a page"
+msgstr "Kopiertes GLSL einfügen"
+
+msgid "Reading shader.gallery…"
+msgstr "shader.gallery wird gelesen…"
+
+msgid "One moment…"
+msgstr "Einen Moment…"
+
+msgid "shader.gallery cannot be reached"
+msgstr "shader.gallery ist nicht erreichbar"
+
+msgid "This file cannot be read"
+msgstr "Diese Datei ist nicht lesbar"
+
+msgid "Shader"
+msgstr "Shader"
+
+msgid "Strength"
+msgstr "Stärke"
+
+msgid "Save as a variation"
+msgstr "Als Variante speichern"
+
+msgid "Put everything back"
+msgstr "Alles zurücksetzen"
+
+msgid "Remove this shader"
+msgstr "Diesen Shader entfernen"
+
+msgid "Press again to remove it"
+msgstr "Zum Entfernen erneut drücken"
+
+msgid "The shader's own"
+msgstr "Die des Shaders"
+
+msgid "This shader is too long"
+msgstr "Dieser Shader ist zu lang"
+
+msgid "This shader needs pictures, which a background cannot have"
+msgstr "Dieser Shader braucht Bilder, die ein Hintergrund nicht haben kann"
+
+msgid "This shader asks for something a background cannot give"
+msgstr "Dieser Shader verlangt etwas, das ein Hintergrund nicht liefern kann"
+
+msgid "This is not a GLSL fragment shader"
+msgstr "Das ist kein GLSL-Fragment-Shader"
+
+msgid "This shader does not work on this device"
+msgstr "Dieser Shader funktioniert auf diesem Gerät nicht"

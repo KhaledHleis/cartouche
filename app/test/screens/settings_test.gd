@@ -10,7 +10,9 @@ const CarouselFixtures := preload("res://test/carousel/fixtures.gd")
 func after_test() -> void:
 	Controls.style = &"xbox"
 	Locale.apply("en")
-	Backdrop.show(&"light", true)
+	Backdrop.show(&"light", true, ShaderWall.new())
+	Backdrop.show_own(null)
+	ShaderShelf.current = ShaderShelf.new()
 	Sounds.level = SoundEffects.LEVELS
 	EdgeSmoothingScreen.smooth(get_viewport(), Viewport.MSAA_4X)
 
@@ -160,7 +162,7 @@ func test_the_language_line_scrolls_into_the_card_and_its_page_offers_every_lang
 	assert_bool(await _settings_ready(carousel)).is_true()
 	# Six lines show; the last scrolls in, and the first out of sight, unseen and untouchable.
 	assert_float(menu.row_of(&"language").modulate.a).is_zero()
-	for step in 10:
+	for step in 11:
 		await Fixtures.action(self, &"ui_down")
 	assert_str(_focused()).is_equal("Language")
 	assert_float(menu.row_of(&"language").modulate.a).is_equal(1.0)
@@ -181,6 +183,49 @@ func _press_line(device: Fixtures.NewDevice, line: String) -> Carousel:
 		await Fixtures.action(self, &"ui_down")
 	await Fixtures.joypad(self, JOY_BUTTON_A)
 	return carousel
+
+
+func test_the_wall_shows_and_keeps_each_value_gone_to_and_its_page_shows_only_the_rows_that_change_something() -> void:
+	var device := Fixtures.past_first_launch(self, {"ps2": 3})
+	var carousel := await _press_line(device, "Wall")
+	assert_bool(await Fixtures.on(self, carousel, "Wall")).is_true()
+	await await_idle_frame()
+	assert_str(_focused()).is_equal("Gradient")
+	assert_array(_rows_shown(carousel)).is_equal(["Own", "Gradient"])
+	await Fixtures.action(self, &"ui_right")
+	assert_bool(Backdrop.wall.is_drawn()).is_true()
+	assert_array(device.saves(&"wall_gradient")).is_equal([&"pools"])
+	assert_array(_rows_shown(carousel)).is_equal(["Own", "Gradient", "Pattern", "Colour", "Speed"])
+	await Fixtures.action(self, &"ui_down")
+	await Fixtures.joypad(self, JOY_BUTTON_A)
+	assert_str(Backdrop.wall.wall_pattern).is_equal("dots")
+	assert_array(_rows_shown(carousel)).is_equal(["Own", "Gradient", "Pattern", "Colour", "Speed", "Strength"])
+	await Fixtures.action(self, &"ui_left")
+	await Fixtures.action(self, &"ui_left")
+	assert_array(device.saves(&"wall_pattern")).is_equal([&"dots", &"none", &"ripples"])
+	await Fixtures.joypad(self, JOY_BUTTON_B)
+	assert_bool(await _settings_ready(carousel)).is_true()
+	assert_str(_focused()).is_equal("Wall")
+	assert_str((carousel.get_node("%Screens/Settings") as SettingsMenu).row_of(&"wall").shown_value()).is_equal("Light pools")
+
+
+func test_a_wall_the_plugin_does_not_save_is_put_back_on_the_screens_and_on_its_page() -> void:
+	var device := Fixtures.past_first_launch(self, {"ps2": 3})
+	device.answers[Fixtures.Request.SAVE_WALL_GRADIENT] = Fixtures.Answer.FAILS
+	var carousel := await _press_line(device, "Wall")
+	assert_bool(await Fixtures.on(self, carousel, "Wall")).is_true()
+	await Fixtures.action(self, &"ui_right")
+	await await_idle_frame()
+	assert_array(device.saves(&"wall_gradient")).is_equal([&"pools"])
+	assert_bool(Backdrop.wall.is_drawn()).is_false()
+	assert_array(_rows_shown(carousel)).is_equal(["Own", "Gradient"])
+	assert_str((carousel.get_node("%Screens/Wall/Rows/Gradient") as WallRow).value).is_equal("theme")
+	assert_str(_focused()).is_equal("Gradient")
+
+
+func _rows_shown(carousel: Carousel) -> Array:
+	return carousel.get_node("%Screens/Wall/Rows").get_children().filter(func(row: Control) -> bool: return row.visible) \
+		.map(func(row: Control) -> String: return row.name)
 
 
 func test_the_veil_switches_once_saved_and_a_veil_not_kept_slides_back() -> void:
@@ -207,7 +252,7 @@ func test_the_card_s_arrows_scroll_under_a_finger_the_focus_kept_on_a_line_shown
 	assert_str(_focused()).is_equal("ButtonStyle")
 	assert_vector(menu.arrow_point(-1)).is_equal(Vector2.INF)
 	await _tap(menu.arrow_point(1))
-	assert_float(menu.row_of(&"region").modulate.a).is_equal(1.0)
+	assert_float(menu.row_of(&"games_in_line").modulate.a).is_equal(1.0)
 	assert_float(menu.row_of(&"button_style").modulate.a).is_zero()
 	assert_float((Fixtures.focus(self) as Control).modulate.a).is_equal(1.0)
 	await _tap(menu.arrow_point(-1))
@@ -397,11 +442,11 @@ func test_inv_20_on_every_settings_screen_exactly_one_control_of_it_has_the_focu
 	await Fixtures.wander(self, carousel, "Settings", random)
 	# Each page the card opens, by its line, and back to the card.
 	var pages: Dictionary[String, String] = {"ButtonStyle": "ButtonStyle", "Graphics": "EdgeSmoothing", "Backdrop": "Backdrop",
-		"Region": "PreferredRegion", "Language": "Language"}
+		"Wall": "Wall", "Region": "PreferredRegion", "Language": "Language"}
 	for line: String in pages:
-		for step in 10:
+		for step in 11:
 			await Fixtures.action(self, &"ui_up")
-		for step in 10:
+		for step in 11:
 			if _focused() == line:
 				break
 			await Fixtures.action(self, &"ui_down")
@@ -426,7 +471,7 @@ func _shown_on(menu: SettingsMenu, key: StringName) -> bool:
 func _float_row(carousel: Carousel) -> SettingsMenu:
 	await Fixtures.joypad(self, JOY_BUTTON_Y)
 	assert_bool(await _settings_ready(carousel)).is_true()
-	for step in 4:
+	for step in 5:
 		await Fixtures.action(self, &"ui_down")
 	assert_str(_focused()).is_equal("GamesFloat")
 	return carousel.get_node("%Screens/Settings")
@@ -798,6 +843,7 @@ func test_a_tap_on_the_sounds_level_moves_it_one_step_that_way_and_saves_each_st
 	var level := Sounds.level
 	await Fixtures.joypad(self, JOY_BUTTON_Y)
 	assert_bool(await _settings_ready(carousel)).is_true()
+	await _tap(menu.arrow_point(1))
 	await _tap(menu.arrow_point(1))
 	await _tap(menu.arrow_point(1))
 	await _tap(menu.level_point(-1))

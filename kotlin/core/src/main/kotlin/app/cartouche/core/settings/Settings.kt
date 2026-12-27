@@ -66,8 +66,139 @@ public enum class Backdrop {
     @SerialName("anthracite")
     ANTHRACITE,
 
+    @SerialName("midnight")
+    MIDNIGHT,
+
+    @SerialName("pine")
+    PINE,
+
+    @SerialName("plum")
+    PLUM,
+
+    @SerialName("blossom")
+    BLOSSOM,
+
+    @SerialName("mint")
+    MINT,
+
     @SerialName("device")
     LIKE_DEVICE,
+}
+
+/** The wall behind every screen: the backdrop's own ([THEME]), or a moving gradient drawn by a shader. */
+@Serializable
+public enum class WallGradient {
+    @SerialName("theme")
+    THEME,
+
+    @SerialName("pools")
+    POOLS,
+
+    @SerialName("marble")
+    MARBLE,
+
+    @SerialName("sweep")
+    SWEEP,
+
+    @SerialName("aurora")
+    AURORA,
+
+    @SerialName("waves")
+    WAVES,
+
+    @SerialName("halo")
+    HALO,
+
+    @SerialName("blend")
+    BLEND,
+
+    @SerialName("corners")
+    CORNERS,
+}
+
+/** The pattern a shader draws over the wall's gradient. */
+@Serializable
+public enum class WallPattern {
+    @SerialName("none")
+    NONE,
+
+    @SerialName("dots")
+    DOTS,
+
+    @SerialName("mesh")
+    MESH,
+
+    @SerialName("triangles")
+    TRIANGLES,
+
+    @SerialName("chladni")
+    CHLADNI,
+
+    @SerialName("bubbles")
+    BUBBLES,
+
+    @SerialName("ribbons")
+    RIBBONS,
+
+    @SerialName("sparkles")
+    SPARKLES,
+
+    @SerialName("hexagons")
+    HEXAGONS,
+
+    @SerialName("ripples")
+    RIPPLES,
+}
+
+/** The colours of the wall's gradient: the selected console's ([CONSOLE]), or its own. */
+@Serializable
+public enum class WallColour {
+    @SerialName("console")
+    CONSOLE,
+
+    @SerialName("ember")
+    EMBER,
+
+    @SerialName("deep_sea")
+    DEEP_SEA,
+
+    @SerialName("forest")
+    FOREST,
+
+    @SerialName("violet")
+    VIOLET,
+
+    @SerialName("rose")
+    ROSE,
+
+    @SerialName("mono")
+    MONO,
+}
+
+/** How fast the wall's gradient and pattern move. */
+@Serializable
+public enum class WallSpeed {
+    @SerialName("slow")
+    SLOW,
+
+    @SerialName("normal")
+    NORMAL,
+
+    @SerialName("fast")
+    FAST,
+}
+
+/** How much the wall's pattern stands out. */
+@Serializable
+public enum class WallStrength {
+    @SerialName("faint")
+    FAINT,
+
+    @SerialName("medium")
+    MEDIUM,
+
+    @SerialName("strong")
+    STRONG,
 }
 
 /** How loud the app's sounds play, in [steps] from none (silenced) to [MAX]. */
@@ -136,10 +267,12 @@ public enum class AfterDownload {
  * images; [gamesFloat] makes the selected game sway and bob (the consoles never do); [soundLevel] is how loud the
  * sounds play, full until the user turns them down; [language], none until the user chooses one, follows the
  * device's; [backdrop] is drawn behind every screen; [pixelVeil] animates a veil of pixels over it, in
- * the backdrop's own colours; [gamesInLine] stands the games of a screen narrower than 16:10 in a straight line, as
+ * the backdrop's own colours, or a shader's wall; [gamesInLine] stands the games of a screen narrower than 16:10 in a straight line, as
  * wider screens always do, instead of on an arc; [notifications] tells the player of the server's games downloaded;
- * [afterDownload] says what becomes of one. Each of the last three is stored only once changed, so that a file of
- * 0.3.0 is written again as it was read (INV-15).
+ * [afterDownload] says what becomes of one; [wallGradient] is the moving gradient drawn behind every screen in the
+ * backdrop's lightness, with [wallPattern] over it at [wallStrength], in the colours of [wallColour], at [wallSpeed].
+ * Each of those after [pixelVeil] is stored only once changed, so that a file of 0.3.0 is written again as it was read
+ * (INV-15).
  */
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
@@ -155,6 +288,11 @@ public data class Settings(
     @EncodeDefault(EncodeDefault.Mode.NEVER) public val gamesInLine: Boolean = false,
     @EncodeDefault(EncodeDefault.Mode.NEVER) public val notifications: Boolean = true,
     @EncodeDefault(EncodeDefault.Mode.NEVER) public val afterDownload: AfterDownload = AfterDownload.WAIT,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) public val wallGradient: WallGradient = WallGradient.THEME,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) public val wallPattern: WallPattern = WallPattern.NONE,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) public val wallColour: WallColour = WallColour.CONSOLE,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) public val wallSpeed: WallSpeed = WallSpeed.NORMAL,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) public val wallStrength: WallStrength = WallStrength.MEDIUM,
 ) {
     /**
      * Whether the first launch is still to do: no button style chosen and no platform set up. An app updated from a

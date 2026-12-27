@@ -1,12 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 class_name Palette
 extends RefCounted
-## One backdrop's values, as [constant StudioTokens.SCHEMES] gives them, typed: every drawing that depends on the
+## One backdrop's values, as [constant StudioTokens.SCHEMES] or [TintedSchemes] gives them, typed: every drawing that depends on the
 ## backdrop reads them here, from [member Backdrop.palette] for the backdrop shown or from its own palette for a
 ## preview of another. Each field is a key of the scheme.
 
-static var _made: Array[Palette] = []
+## Every palette made, by its key: a scheme's name in lower case, or a tinted theme's.
+static var _made: Dictionary[StringName, Palette] = {}
 
+## The design's scheme it draws, or is tinted from.
 var scheme: StudioTokens.Scheme
 var ink: Color
 var mute: Color
@@ -73,9 +75,8 @@ var operating_pool: Color
 var operating_pool_gel_share: float
 
 
-func _init(shown: StudioTokens.Scheme) -> void:
+func _init(shown: StudioTokens.Scheme, values: Dictionary) -> void:
 	scheme = shown
-	var values := StudioTokens.SCHEMES[shown]
 	for key: StringName in values:
 		var value: Variant = values[key]
 		# A typed collection takes the untyped one by its elements; set() would leave it empty.
@@ -94,7 +95,7 @@ func _init(shown: StudioTokens.Scheme) -> void:
 ## [param chosen], a console's gel or [constant StudioTokens.NEUTRAL], in this backdrop: a gel held from before another
 ## backdrop showed, the neutral of any, is this one's neutral; the gel of a console stays itself.
 func gel(chosen: Color) -> Color:
-	for each: Palette in _made:
+	for each: Palette in _made.values():
 		if chosen == each.neutral:
 			return neutral
 	return chosen
@@ -102,8 +103,16 @@ func gel(chosen: Color) -> Color:
 
 ## The palette of [param shown], made once.
 static func of(shown: StudioTokens.Scheme) -> Palette:
-	if _made.is_empty():
-		for each: int in StudioTokens.Scheme.values():
-			_made.append(Palette.new(each as StudioTokens.Scheme))
-	return _made[shown]
+	var name: String = StudioTokens.Scheme.find_key(shown)
+	return named(StringName(name.to_lower()))
 
+
+## The palette of the theme [param key], a scheme's name or one of [TintedSchemes], made once.
+static func named(key: StringName) -> Palette:
+	if _made.is_empty():
+		for name: String in StudioTokens.Scheme:
+			var each: StudioTokens.Scheme = StudioTokens.Scheme[name]
+			_made[StringName(name.to_lower())] = Palette.new(each, StudioTokens.SCHEMES[each])
+		for tinted in TintedSchemes.keys():
+			_made[tinted] = Palette.new(TintedSchemes.base(tinted), TintedSchemes.values(tinted))
+	return _made[key]

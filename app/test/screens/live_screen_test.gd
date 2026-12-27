@@ -104,6 +104,34 @@ func test_the_credits_open_from_the_settings_and_go_back_to_their_row() -> void:
 	assert_str(Fixtures.focus(self).name).is_equal("Credits")
 
 
+## The background's page opens from the settings, takes left, right, down and A without leaving, a value refused by
+## the device included, and B gives the focus back to its row. Walked here, as the credits are, not by the seeded walks.
+func test_the_background_opens_from_the_settings_and_goes_back_to_its_row() -> void:
+	var run := await _replay({"ps2": 3}, ["settle", "Y", "settle", "focus:Wall", "A", "settle", "look"])
+	assert_str(run.model.screen()).is_equal("wall")
+	for token: String in ["RIGHT", "RIGHT", "DOWN", "A", "LEFT", "settle", "look", "UP", "fail:save_wall_gradient", "RIGHT", "settle",
+			"look", "B", "settle", "look"]:
+		await _obey(run, token)
+	assert_bool(run.stopped).is_false()
+	assert_str(run.model.screen()).is_equal("settings")
+	assert_str(Fixtures.focus(self).name).is_equal("Wall")
+
+
+## The player's own shaders open from the background's page, take left and right, and B goes back page by
+## page to the settings.
+func test_the_own_shaders_open_from_the_background_and_go_back_page_by_page() -> void:
+	var run := await _replay({"ps2": 3}, ["settle", "Y", "settle", "focus:Wall", "A", "settle", "UP", "A", "settle", "look"])
+	assert_str(run.model.screen()).is_equal("shaders")
+	for token: String in ["RIGHT", "LEFT", "settle", "look", "B", "settle", "look"]:
+		await _obey(run, token)
+	assert_str(run.model.screen()).is_equal("wall")
+	assert_str(Fixtures.focus(self).name).is_equal("Own")
+	for token: String in ["B", "settle", "look"]:
+		await _obey(run, token)
+	assert_bool(run.stopped).is_false()
+	assert_str(run.model.screen()).is_equal("settings")
+
+
 ## The folder field pressed twice before the first picker answers asks for one picker only.
 func test_the_folder_pressed_twice_asks_for_one_picker() -> void:
 	var run := await _replay({"ps2": 3}, ["settle", "UP", "A", "LET_UP", "wait:90", "look", "hold:pick_folder",
@@ -407,6 +435,8 @@ func _errand(run: Run) -> Array[String]:
 				["focus:GamesFloat", "A"], ["focus:GamesInLine", "A"], ["B"]]
 		ScreenModel.At.SETTINGS_PAGE:
 			ways = [["A"], ["RIGHT", "A"], ["B"]]
+		ScreenModel.At.WALL:
+			ways = [["A"], ["RIGHT"], ["DOWN", "LEFT"], ["B"]]
 		ScreenModel.At.PAIRING:
 			ways = [["B"]]
 	var presses: Array[String] = []

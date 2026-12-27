@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://screens/screen_flow.gd" id="1"]
 [ext_resource type="PackedScene" path="res://screens/welcome.tscn" id="2"]
@@ -12,6 +12,9 @@
 
 [ext_resource type="PackedScene" path="res://screens/card_choice_screen.tscn" id="cards"]
 [ext_resource type="PackedScene" path="res://screens/backdrop_screen.tscn" id="backdrop"]
+[ext_resource type="PackedScene" path="res://screens/wall_screen.tscn" id="wall"]
+[ext_resource type="PackedScene" path="res://screens/shader_list_screen.tscn" id="shader_list"]
+[ext_resource type="PackedScene" path="res://screens/shader_tune_screen.tscn" id="shader_tune"]
 [ext_resource type="PackedScene" path="res://screens/server_screen.tscn" id="server"]
 [ext_resource type="PackedScene" path="res://screens/credits_screen.tscn" id="credits"]
 [ext_resource type="PackedScene" path="res://screens/apps_screen.tscn" id="apps"]
@@ -42,6 +45,21 @@ visible = false
 layout_mode = 1
 
 [node name="Backdrop" parent="." instance=ExtResource("backdrop")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="Wall" parent="." instance=ExtResource("wall")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="Shaders" parent="." instance=ExtResource("shader_list")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="ShaderTune" parent="." instance=ExtResource("shader_tune")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

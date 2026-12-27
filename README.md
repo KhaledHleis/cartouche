@@ -32,7 +32,7 @@ use it, contribute to it, or fork it and make it yours.
   from one device to another.
 - **Speaks your language.** English, Français, Deutsch, Español, Italiano, Português (Portugal), Português (Brasil)
   and 日本語. It follows your device's language, English otherwise; **Language** in the settings picks another.
-- **Light on your device.** Left alone, the app stops drawing everything but the background's moving veil, which
+- **Light on your device.** Left alone, the app stops drawing everything but the moving background, which
   the settings switch off. The games row costs the same with thousands of games as with a few.
 
 ## Consoles
@@ -206,6 +206,9 @@ public domain as too simple for copyright; they remain trademarks of their owner
 [Master System](https://commons.wikimedia.org/wiki/File:Master_System_Logo.svg),
 [Mega Drive](https://commons.wikimedia.org/wiki/File:Sega_genesis_logo.svg),
 [Dreamcast](https://commons.wikimedia.org/wiki/File:Dreamcast_logo_PAL.svg).
+
+The shaders of [shader.gallery](https://shader.gallery), by E. T. Carter, are under the MIT license. None comes with
+Cartouche: the app fetches the one you pick from the site.
 
 ## License
 

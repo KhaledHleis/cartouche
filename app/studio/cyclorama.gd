@@ -4,14 +4,32 @@ extends Control
 ## The backdrop of every screen, as the backdrop shown ([member Backdrop.palette]) draws its wall: a small lit photo
 ## studio (the paper wall curving into the floor and its vignette are one baked picture; over it, in one shader,
 ## the key light and the floor's pool of light, without the console's colour); that studio's shape in another
-## wall's colours, with no light of its own; or black.
-## Over it, while [member Backdrop.veil], the pixel veil drifts in the backdrop's veil colours, matched to the wall:
-## the one thing drawn again while the app rests. Otherwise nothing moves, so nothing is drawn again. Of the backdrops drawn
-## full size (not previews) and shown, only the one in front moves: a screen with its own backdrop hides the one behind
-## it.
+## wall's colours, with no light of its own; or black. Or the wall is a shader's ([ShaderWall]), in the theme's
+## lightness, or the player's own shader's ([OwnShader]).
+## While [member Backdrop.veil], it moves: a shader's wall itself, or, over the theme's own, the pixel veil, drifting
+## in the backdrop's veil colours, matched to the wall. That is the one thing drawn again while the app rests.
+## Otherwise nothing moves, so nothing is drawn again. Of the backdrops drawn full size (not previews) and shown, only
+## the one in front moves: a screen with its own backdrop hides the one behind it.
 
+## The selected console's gel, as the rail crossfades it: the colour of a shader's wall in the console's.
+static var gel := StudioTokens.NEUTRAL:
+	set(value):
+		if value == gel:
+			return
+		gel = value
+		for each in _all:
+			each._paint_drawn_wall()
+		if Backdrop.own and Backdrop.own.colour == &"console":
+			draw_own()
 ## Every backdrop in the tree.
 static var _all: Array[Cyclorama] = []
+## The times of a shader's wall, its gradient's and its pattern's, the same on every backdrop: a screen coming over
+## another shows no other wall. They start away from 0, where the waves all meet.
+static var _wall_time := Vector2(4.0, 9.0)
+## The time of the player's own shader ([member Backdrop.own]).
+static var _own_time := 4.0
+## The frame those times last went on at.
+static var _wall_frame := -1
 
 ## A preview's own backdrop; none: the one shown.
 var palette: Palette:
@@ -21,9 +39,13 @@ var palette: Palette:
 var _wall := ShaderMaterial.new()
 var _glows := ShaderMaterial.new()
 var _veil := ShaderMaterial.new()
-## What the layers draw now: the palette and whether the veil moves.
+var _shader_wall := ShaderMaterial.new()
+## What the layers draw now: the palette, the wall and whether it moves.
 var _drawn: Palette
+var _drawn_wall: ShaderWall
 var _drawn_veil := false
+var _drawn_own: OwnShader
+var _own := ShaderMaterial.new()
 ## The veil's own time.
 var _time := 0.0
 
@@ -44,6 +66,8 @@ func _ready() -> void:
 	_wall.shader = preload("res://studio/wall.gdshader")
 	_glows.shader = preload("res://studio/cyclorama.gdshader")
 	_veil.shader = preload("res://studio/pixel_veil.gdshader")
+	_shader_wall.shader = preload("res://studio/shader_wall.gdshader")
+	_own.shader = preload("res://studio/glsl/own_shader.gdshader")
 	_lay_out()
 
 
@@ -53,13 +77,42 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_VISIBILITY_CHANGED:
 		_follow_all()
 	elif what == NOTIFICATION_RESIZED:
-		_frame_veil()
+		_frame_layers()
 
 
-## The veil's time.
+## What moves, a step on.
 func _process(delta: float) -> void:
+	if _drawn_own:
+		if _wall_frame != Engine.get_process_frames():
+			_wall_frame = Engine.get_process_frames()
+			_own_time += delta * _drawn_own.pace
+			draw_own()
+		return
+	if _drawn_wall.is_drawn():
+		if _wall_frame != Engine.get_process_frames():
+			_wall_frame = Engine.get_process_frames()
+			_wall_time += _drawn_wall.advance(delta)
+		_show_wall_time()
+		return
 	_time += delta * StudioTokens.VEIL_TIME_SCALE
 	_veil.set_shader_parameter(&"t", _time)
+
+
+## Every backdrop draws the player's shader shown now ([member Backdrop.own]), or its wall again.
+static func show_own() -> void:
+	for each in _all:
+		each._lay_out()
+	draw_own()
+
+
+## The player's shader drawn as it stands now, on every backdrop: its time went on, or one of its sliders moved.
+static func draw_own() -> void:
+	var own := Backdrop.own
+	if not own:
+		return
+	Backdrop.canvas.draw(own.glsl().block(own.values, Backdrop.canvas.size, _own_time, own.palette(gel)))
+	for each in _all:
+		each._lay_own()
 
 
 ## The veil's pixels at their strongest over [param wall] (its mean colour), in [param tint]: as far from the wall in
@@ -80,39 +133,85 @@ static func veil_paint(wall: Color, tint: Color) -> Array[Color]:
 	return [Color(0, 0, 0, 0), Color(ink, alpha)]
 
 
-## The layers of the backdrop to draw and its veil, made anew when either changed.
+## The layers of the backdrop to draw and what moves, made anew when any changed.
 func _lay_out() -> void:
 	if not is_node_ready():
 		return
 	var shown := palette if palette else Backdrop.palette
-	if shown == _drawn and Backdrop.veil == _drawn_veil:
+	if shown == _drawn and Backdrop.veil == _drawn_veil and Backdrop.wall == _drawn_wall \
+			and Backdrop.own == _drawn_own:
 		return
 	_drawn = shown
+	_drawn_wall = Backdrop.wall
 	_drawn_veil = Backdrop.veil
+	_drawn_own = Backdrop.own
 	for layer in get_children():
 		layer.free()
-	match shown.wall:
+	if _drawn_own:
+		_add(ColorRect.new(), _own)
+		_lay_own()
+	elif _drawn_wall.is_drawn():
+		_drawn_wall.shape(_shader_wall)
+		_paint_drawn_wall()
+		_add(ColorRect.new(), _shader_wall)
+	else:
+		_add_own_wall()
+	_frame_layers()
+	_follow()
+
+
+## The theme's own wall, and the veil over it while it moves.
+func _add_own_wall() -> void:
+	match _drawn.wall:
 		&"studio":
 			_add(_studio(), null)
 			_lay_glows()
 		&"mapped":
 			_add(_studio(), _wall)
-			_wall.set_shader_parameter(&"low", StudioMaterial.rgba(shown.wall_low))
-			_wall.set_shader_parameter(&"high", StudioMaterial.rgba(shown.wall_high))
+			_wall.set_shader_parameter(&"low", StudioMaterial.rgba(_drawn.wall_low))
+			_wall.set_shader_parameter(&"high", StudioMaterial.rgba(_drawn.wall_high))
 		&"black":
 			var black := ColorRect.new()
 			black.color = Color.BLACK
 			_add(black, null)
 	if _drawn_veil:
-		_frame_veil()
 		_add(ColorRect.new(), _veil)
 	_paint_veil()
-	_follow()
+
+
+## The player's shader over this backdrop's theme, as its sliders stand.
+func _lay_own() -> void:
+	if not _drawn_own:
+		return
+	_own.set_shader_parameter(&"picture", Backdrop.canvas.texture)
+	_own.set_shader_parameter(&"picture_aspect", float(Backdrop.canvas.size.x) / maxf(Backdrop.canvas.size.y, 1.0))
+	_own.set_shader_parameter(&"ground", StudioMaterial.rgba(_drawn.veil_base))
+	_own.set_shader_parameter(&"light", StudioMaterial.oklab(_drawn.veil_base).x > 0.5)
+	_own.set_shader_parameter(&"strength", _drawn_own.strength)
+	for look: String in ["exposure", "contrast", "saturation"]:
+		_own.set_shader_parameter(look, _drawn_own.look(look))
+	_own.set_shader_parameter(&"seconds", _own_time)
+
+
+## A shader's wall in the colours of the backdrop drawn.
+func _paint_drawn_wall() -> void:
+	if not _drawn_wall or not _drawn_wall.is_drawn():
+		return
+	var paint := _drawn_wall.paint(_drawn, gel)
+	_shader_wall.set_shader_parameter(&"deep", StudioMaterial.rgba(paint[0]))
+	_shader_wall.set_shader_parameter(&"lit", StudioMaterial.rgba(paint[1]))
+	_shader_wall.set_shader_parameter(&"mark", StudioMaterial.rgba(paint[2]))
+
+
+func _show_wall_time() -> void:
+	_shader_wall.set_shader_parameter(&"drift", _wall_time.x)
+	_shader_wall.set_shader_parameter(&"march", _wall_time.y)
 
 
 ## What moves follows, while shown: a backdrop hidden behind a screen in front, or behind another backdrop, draws
 ## nothing.
 func _follow() -> void:
+	_show_wall_time()
 	set_process(is_visible_in_tree() and _drawn_veil and not _hidden())
 
 
@@ -139,8 +238,10 @@ static func _follow_all() -> void:
 		each._follow()
 
 
-## The veil's pixels keep their size on the screen, also in a preview drawn small.
-func _frame_veil() -> void:
+## The veil's pixels keep their size on the screen, also in a preview drawn small; a shader's wall keeps its shapes.
+func _frame_layers() -> void:
+	_shader_wall.set_shader_parameter(&"aspect", size.x / maxf(size.y, 1.0))
+	_own.set_shader_parameter(&"aspect", size.x / maxf(size.y, 1.0))
 	_veil.set_shader_parameter(&"frame", size * get_global_transform().get_scale())
 
 

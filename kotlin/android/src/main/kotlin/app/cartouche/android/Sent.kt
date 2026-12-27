@@ -45,6 +45,11 @@ import app.cartouche.core.settings.EdgeSmoothing
 import app.cartouche.core.settings.Language
 import app.cartouche.core.settings.Setting
 import app.cartouche.core.settings.SoundLevel
+import app.cartouche.core.settings.WallColour
+import app.cartouche.core.settings.WallGradient
+import app.cartouche.core.settings.WallPattern
+import app.cartouche.core.settings.WallSpeed
+import app.cartouche.core.settings.WallStrength
 import app.cartouche.core.storage.Volume
 import arrow.core.None
 import arrow.core.Option
@@ -120,11 +125,16 @@ internal object Sent {
     @Serializable
     class Mark(val start: Int, val length: Int) : Wired
 
-    /** The backdrop stored, read as the app starts. */
+    /** The backdrop stored and its wall, read as the app starts. */
     @Serializable
     class BackdropAnswer(
         val backdrop: Backdrop,
         @SerialName("pixel_veil") val pixelVeil: Boolean,
+        @SerialName("wall_gradient") val wallGradient: WallGradient,
+        @SerialName("wall_pattern") val wallPattern: WallPattern,
+        @SerialName("wall_colour") val wallColour: WallColour,
+        @SerialName("wall_speed") val wallSpeed: WallSpeed,
+        @SerialName("wall_strength") val wallStrength: WallStrength,
     ) : Wired
 
     @Serializable
@@ -288,12 +298,22 @@ internal object Sent {
         @SerialName("games_in_line") val gamesInLine: Boolean,
         val notifications: Boolean,
         @SerialName("after_download") val afterDownload: AfterDownload,
+        @SerialName("wall_gradient") val wallGradient: WallGradient,
+        @SerialName("wall_pattern") val wallPattern: WallPattern,
+        @SerialName("wall_colour") val wallColour: WallColour,
+        @SerialName("wall_speed") val wallSpeed: WallSpeed,
+        @SerialName("wall_strength") val wallStrength: WallStrength,
         @SerialName("button_styles") val buttonStyles: List<String>,
         @SerialName("edge_smoothings") val edgeSmoothings: List<String>,
         @SerialName("preferred_regions") val preferredRegions: List<String>,
         val languages: List<String>,
         val backdrops: List<String>,
         @SerialName("after_downloads") val afterDownloads: List<String>,
+        @SerialName("wall_gradients") val wallGradients: List<String>,
+        @SerialName("wall_patterns") val wallPatterns: List<String>,
+        @SerialName("wall_colours") val wallColours: List<String>,
+        @SerialName("wall_speeds") val wallSpeeds: List<String>,
+        @SerialName("wall_strengths") val wallStrengths: List<String>,
     ) : Wired
 
     /** What a game is called once renamed, and its own title when the user gave it a name. */
@@ -306,6 +326,10 @@ internal object Sent {
     /** A picture of the user's own being framed: the app's upright copy at [path]. */
     @Serializable
     class LabelPicture(val path: String, val width: Int, val height: Int) : Wired
+
+    /** A text about background shaders: a shader's [source], its [name] and its description [about]; or the gallery's list. */
+    @Serializable
+    class ShaderText(val name: String, val source: String, val about: String) : Wired
 
     @Serializable
     class ArtAnswer(val art: Art) : Wired
@@ -579,7 +603,8 @@ internal fun CoreView.sent(count: Int): Sent.Browse =
 
 internal fun List<CoreMark>.sent(): Sent.Marks = Sent.Marks(map { Sent.Mark(it.start, it.length) })
 
-internal fun CoreSettings.sentBackdrop(): Sent.BackdropAnswer = Sent.BackdropAnswer(backdrop, pixelVeil)
+internal fun CoreSettings.sentBackdrop(): Sent.BackdropAnswer =
+    Sent.BackdropAnswer(backdrop, pixelVeil, wallGradient, wallPattern, wallColour, wallSpeed, wallStrength)
 
 internal fun BatteryState.sent(): Sent.Battery = Sent.Battery(levelPercent, plugged)
 
@@ -743,12 +768,22 @@ internal fun CoreSettings.sent(firstLaunch: Boolean): Sent.SettingsAnswer = Sent
     gamesInLine,
     notifications,
     afterDownload,
+    wallGradient,
+    wallPattern,
+    wallColour,
+    wallSpeed,
+    wallStrength,
     Setting.BUTTON_STYLE.names,
     Setting.EDGE_SMOOTHING.names,
     Setting.PREFERRED_REGION.names,
     Setting.LANGUAGE.names,
     Setting.BACKDROP.names,
     Setting.AFTER_DOWNLOAD.names,
+    Setting.WALL_GRADIENT.names,
+    Setting.WALL_PATTERN.names,
+    Setting.WALL_COLOUR.names,
+    Setting.WALL_SPEED.names,
+    Setting.WALL_STRENGTH.names,
 )
 
 /** Each game carries its platform's medium from [catalog], none when the platform is unknown. */

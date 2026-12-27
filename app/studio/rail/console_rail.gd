@@ -7,7 +7,7 @@ extends Control
 ## wraps both ways; a ring short enough to show whole is a strip of its tiles side by side, centred and still, the
 ## frame and its pool moving along it, so no tile ever crosses the rail), the frame pops and the gel crossfades.
 ## The rail fades out toward both edges and each tile has its floor reflection. At rest nothing is drawn: the spring
-## stops the rail's frames. The pool shows only on the studio's wall ([member Palette.wall]).
+## stops the rail's frames. The pool shows only on the studio's wall ([method Backdrop.shows_studio]).
 
 
 ## The tiles' step, the first tile's top-left corner and the farthest slot shown, in px and slots.
@@ -159,7 +159,7 @@ func _ready() -> void:
 	_pool.texture = _pool_texture()
 	_pool.mouse_filter = MOUSE_FILTER_IGNORE
 	_stage.add_child(_frame)
-	_pool.visible = Backdrop.palette.wall == &"studio"
+	_pool.visible = Backdrop.shows_studio()
 	set_process(false)
 	_apply_sink()
 	_apply_ground()
@@ -169,7 +169,7 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_THEME_CHANGED and is_node_ready():
-		_pool.visible = Backdrop.palette.wall == &"studio"
+		_pool.visible = Backdrop.shows_studio()
 		_set_gel(_gel_to, false)
 
 
@@ -363,9 +363,10 @@ func _set_gel(gel: Color, animated := true) -> void:
 		.set_custom_interpolator(Motion.curve(Motion.Easing.EASE))
 
 
-## The frame and the pool in [param gel], as the backdrop shown draws it.
+## The frame, the pool and a wall in the console's colours in [param gel], as the backdrop shown draws it.
 func _tint(gel: Color) -> void:
 	_gel = Backdrop.palette.gel(gel)
+	Cyclorama.gel = _gel
 	_frame.tint(_gel)
 	var gradient := (_pool.texture as GradientTexture2D).gradient
 	gradient.set_color(0, Color(_gel, _POOL_ALPHA))

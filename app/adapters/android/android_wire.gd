@@ -180,10 +180,20 @@ class Mark:
 class BackdropAnswer:
 	var backdrop: StringName
 	var pixel_veil: bool
+	var wall_gradient: StringName
+	var wall_pattern: StringName
+	var wall_colour: StringName
+	var wall_speed: StringName
+	var wall_strength: StringName
 
 	func _init(item: Dictionary = {}) -> void:
 		backdrop = item.get("backdrop", &"light")
 		pixel_veil = item.get("pixel_veil", true)
+		wall_gradient = item.get("wall_gradient", &"theme")
+		wall_pattern = item.get("wall_pattern", &"none")
+		wall_colour = item.get("wall_colour", &"console")
+		wall_speed = item.get("wall_speed", &"normal")
+		wall_strength = item.get("wall_strength", &"medium")
 
 
 class Battery:
@@ -617,12 +627,22 @@ class SettingsAnswer extends Result:
 	var games_in_line: bool
 	var notifications: bool
 	var after_download: StringName
+	var wall_gradient: StringName
+	var wall_pattern: StringName
+	var wall_colour: StringName
+	var wall_speed: StringName
+	var wall_strength: StringName
 	var button_styles: PackedStringArray
 	var edge_smoothings: PackedStringArray
 	var preferred_regions: PackedStringArray
 	var languages: PackedStringArray
 	var backdrops: PackedStringArray
 	var after_downloads: PackedStringArray
+	var wall_gradients: PackedStringArray
+	var wall_patterns: PackedStringArray
+	var wall_colours: PackedStringArray
+	var wall_speeds: PackedStringArray
+	var wall_strengths: PackedStringArray
 
 	func _init(item: Dictionary = {}) -> void:
 		super(item)
@@ -641,12 +661,22 @@ class SettingsAnswer extends Result:
 		games_in_line = item.get("games_in_line", false)
 		notifications = item.get("notifications", true)
 		after_download = item.get("after_download", &"wait")
+		wall_gradient = item.get("wall_gradient", &"theme")
+		wall_pattern = item.get("wall_pattern", &"none")
+		wall_colour = item.get("wall_colour", &"console")
+		wall_speed = item.get("wall_speed", &"normal")
+		wall_strength = item.get("wall_strength", &"medium")
 		button_styles = AndroidWire._strings(item, "button_styles")
 		edge_smoothings = AndroidWire._strings(item, "edge_smoothings")
 		preferred_regions = AndroidWire._strings(item, "preferred_regions")
 		languages = AndroidWire._strings(item, "languages")
 		backdrops = AndroidWire._strings(item, "backdrops")
 		after_downloads = AndroidWire._strings(item, "after_downloads")
+		wall_gradients = AndroidWire._strings(item, "wall_gradients")
+		wall_patterns = AndroidWire._strings(item, "wall_patterns")
+		wall_colours = AndroidWire._strings(item, "wall_colours")
+		wall_speeds = AndroidWire._strings(item, "wall_speeds")
+		wall_strengths = AndroidWire._strings(item, "wall_strengths")
 
 
 class LabelVariants extends Result:
@@ -686,6 +716,18 @@ class LabelPicture extends Result:
 		width = item.get("width", 0)
 		height = item.get("height", 0)
 		_finish(item)
+
+
+class ShaderText extends Result:
+	var name: String
+	var source: String
+	var about: String
+
+	func _init(item: Dictionary = {}) -> void:
+		super(item)
+		name = item.get("name", "")
+		source = item.get("source", "")
+		about = item.get("about", "")
 
 
 class ArtAnswer extends Result:

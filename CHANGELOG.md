@@ -13,6 +13,11 @@ follows [Keep a Changelog](https://keepachangelog.com).
 - Android as a console: a phone whose games are the apps you choose from your device. An app shows its own icon, or a
   picture of yours from its properties. X on an app makes a shortcut of it, with a name and arguments (a web address, or
   options as `adb shell am start` takes them), shown and launched as any other app.
+- Moving backgrounds drawn by shaders: eight gradients and nine patterns over them, in the selected console's colours or
+  one of six palettes, at the speed and strength you like (Settings, Background).
+- Your own background shaders (Settings, Background, Your shaders): browse shader.gallery, open a GLSL file or paste one,
+  move the sliders its author gave it, its colours, speed and strength, and save what you made as a variation.
+- Five more themes: Midnight, Pine, Plum, Blossom and Mint (Settings, Theme).
 
 ### Fixed
 

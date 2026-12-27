@@ -2,7 +2,7 @@
 class_name BackdropCard
 extends ChoiceCard
 ## One backdrop to choose ([member ChoiceCard.value], a key of [constant Backdrop.NAMES]): the backdrop drawn small as
-## every screen shows it, the veil over it while it moves, and a satin panel holding a line in
+## every screen shows it, its wall and the motion chosen, and a satin panel holding a line in
 ## the backdrop's ink; under it, its name. "Like the device" shows the backdrop the system's theme gives now.
 
 const _MARGIN := 14.0
@@ -68,7 +68,7 @@ func _draw_sample() -> void:
 
 ## The preview in the backdrop the card stands for now: the system's theme may have changed "Like the device".
 func _show_palette() -> void:
-	var shown := Palette.of(Backdrop.scheme_of(value))
+	var shown := Backdrop.palette_of(value)
 	if shown == _palette:
 		return
 	_palette = shown

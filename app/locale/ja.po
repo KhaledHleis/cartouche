@@ -450,8 +450,8 @@ msgstr "背景"
 msgid "Which background?"
 msgstr "どの背景にしますか？"
 
-msgid "The background behind every screen. “Like the device” follows the light or dark theme of the system."
-msgstr "すべての画面の後ろにある背景です。「端末に合わせる」はシステムのライト／ダークテーマに従います。"
+msgid "The colours of every screen. “Like the device” follows the light or dark theme of the system."
+msgstr "すべての画面の色です。「端末に合わせる」はシステムのライト／ダークテーマに従います。"
 
 msgid "Light"
 msgstr "ライト"
@@ -471,8 +471,8 @@ msgstr "端末に合わせる"
 msgid "Animated background"
 msgstr "動く背景"
 
-msgid "A veil of pixels drifts behind the screens"
-msgstr "画面の後ろでピクセルのベールが揺れます"
+msgid "The background moves behind the screens"
+msgstr "画面の後ろで背景が動きます"
 
 msgid "Coming soon: not fully supported yet"
 msgstr "近日対応予定：まだ完全には対応していません"
@@ -895,3 +895,198 @@ msgstr "次にアプリを選びます。"
 msgid "{count} app on the console"
 msgid_plural "{count} apps on the console"
 msgstr[0] "コンソールのアプリ：{count}個"
+
+msgid "Theme"
+msgstr "テーマ"
+
+msgid "Which theme?"
+msgstr "どのテーマにしますか？"
+
+msgid "Midnight"
+msgstr "ミッドナイト"
+
+msgid "Pine"
+msgstr "パイン"
+
+msgid "Plum"
+msgstr "プラム"
+
+msgid "Blossom"
+msgstr "桜"
+
+msgid "Mint"
+msgstr "ミント"
+
+msgid "Gradient"
+msgstr "グラデーション"
+
+msgid "Pattern"
+msgstr "模様"
+
+msgid "Colours"
+msgstr "色"
+
+msgid "Speed"
+msgstr "速さ"
+
+msgid "Pattern strength"
+msgstr "模様の濃さ"
+
+msgid "The theme's"
+msgstr "テーマに合わせる"
+
+msgid "Light pools"
+msgstr "光だまり"
+
+msgid "Marble"
+msgstr "マーブル"
+
+msgid "Sweep"
+msgstr "スイープ"
+
+msgid "Aurora"
+msgstr "オーロラ"
+
+msgid "Waves"
+msgstr "波"
+
+msgid "Halo"
+msgstr "ハロー"
+
+msgid "Soft blend"
+msgstr "やわらかなぼかし"
+
+msgid "Corners"
+msgstr "四隅"
+
+msgid "No pattern"
+msgstr "なし"
+
+msgid "Dots"
+msgstr "ドット"
+
+msgid "Grid"
+msgstr "格子"
+
+msgid "Triangles"
+msgstr "三角形"
+
+msgid "Chladni figures"
+msgstr "クラドニ図形"
+
+msgid "Bubbles"
+msgstr "泡"
+
+msgid "Ribbons"
+msgstr "リボン"
+
+msgid "Sparkles"
+msgstr "きらめき"
+
+msgid "Hexagons"
+msgstr "六角形"
+
+msgid "Ripples"
+msgstr "波紋"
+
+msgid "The console's"
+msgstr "本体に合わせる"
+
+msgid "Ember"
+msgstr "残り火"
+
+msgid "Deep sea"
+msgstr "深海"
+
+msgid "Forest"
+msgstr "森"
+
+msgid "Violet"
+msgstr "バイオレット"
+
+msgid "Rose"
+msgstr "ローズ"
+
+msgid "Grey"
+msgstr "グレー"
+
+msgid "Slow"
+msgstr "遅い"
+
+msgid "Normal"
+msgstr "標準"
+
+msgid "Fast"
+msgstr "速い"
+
+msgid "Faint"
+msgstr "薄い"
+
+msgid "Medium"
+msgstr "中間"
+
+msgid "Strong"
+msgstr "濃い"
+
+msgid "Your shaders"
+msgstr "自分のシェーダー"
+
+msgid "No shader"
+msgstr "シェーダーなし"
+
+msgid "Browse shader.gallery"
+msgstr "shader.gallery を見る"
+
+msgid "Open a GLSL file"
+msgstr "GLSL ファイルを開く"
+
+msgid "Paste GLSL copied from a page"
+msgstr "ページからコピーした GLSL を貼り付け"
+
+msgid "Reading shader.gallery…"
+msgstr "shader.gallery を読み込み中…"
+
+msgid "One moment…"
+msgstr "お待ちください…"
+
+msgid "shader.gallery cannot be reached"
+msgstr "shader.gallery に接続できません"
+
+msgid "This file cannot be read"
+msgstr "このファイルは読み込めません"
+
+msgid "Shader"
+msgstr "シェーダー"
+
+msgid "Strength"
+msgstr "強さ"
+
+msgid "Save as a variation"
+msgstr "バリエーションとして保存"
+
+msgid "Put everything back"
+msgstr "すべて元に戻す"
+
+msgid "Remove this shader"
+msgstr "このシェーダーを削除"
+
+msgid "Press again to remove it"
+msgstr "もう一度押すと削除します"
+
+msgid "The shader's own"
+msgstr "シェーダーの色"
+
+msgid "This shader is too long"
+msgstr "このシェーダーは長すぎます"
+
+msgid "This shader needs pictures, which a background cannot have"
+msgstr "画像を使うシェーダーは背景にできません"
+
+msgid "This shader asks for something a background cannot give"
+msgstr "このシェーダーに必要な情報を背景では渡せません"
+
+msgid "This is not a GLSL fragment shader"
+msgstr "GLSL のフラグメントシェーダーではありません"
+
+msgid "This shader does not work on this device"
+msgstr "このシェーダーはこの端末では動きません"

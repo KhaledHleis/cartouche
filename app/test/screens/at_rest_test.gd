@@ -14,7 +14,7 @@ const CLOCK_TURNS := 1
 
 func after_test() -> void:
 	OS.low_processor_usage_mode = false
-	Backdrop.show(&"light", true)
+	Backdrop.show(&"light", true, ShaderWall.new())
 
 
 func _carousel(consoles: Dictionary[String, int] = {"ps2": 3, "gc": 2}, veil := false, backdrop := &"light") -> Carousel:
@@ -311,13 +311,29 @@ func test_with_the_veil_moving_only_the_backdrop_is_drawn_again_at_rest() -> voi
 
 
 func test_with_the_veil_still_every_other_background_rests_drawing_nothing() -> void:
-	for backdrop: StringName in [&"dark", &"light_grey", &"anthracite"]:
+	for backdrop: StringName in [&"dark", &"light_grey", &"anthracite", &"midnight"]:
 		var carousel := await _carousel({"ps2": 3, "gc": 2}, false, backdrop)
-		assert_int(Backdrop.palette.scheme).is_equal(Backdrop.scheme_of(backdrop))
+		assert_object(Backdrop.palette).is_same(Palette.named(backdrop))
 		await _assert_still_draws_nothing(carousel)
 		await Fixtures.joypad(self, JOY_BUTTON_A)
 		await _on(carousel, Carousel.Screen.GAMES)
 		await _assert_still_draws_nothing(carousel)
+		remove_child(carousel)
+
+
+func test_a_shader_s_wall_rests_drawing_nothing_while_still_and_moving_is_the_one_thing_drawn_again() -> void:
+	for moving: bool in [false, true]:
+		var device := _device({"ps2": 3, "gc": 2}, moving)
+		device.wall_gradient = &"aurora"
+		device.wall_pattern = &"bubbles"
+		var carousel := Fixtures.fresh_carousel(self, device)
+		await _on(carousel, Carousel.Screen.CONSOLES)
+		assert_str(Backdrop.wall.wall_gradient).is_equal("aurora")
+		if moving:
+			var writers: Array[String] = ["Backdrop/Cyclorama"]
+			assert_array(await _still_writers(carousel)).is_equal(writers)
+		else:
+			await _assert_still_draws_nothing(carousel)
 		remove_child(carousel)
 
 

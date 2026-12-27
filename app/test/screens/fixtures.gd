@@ -442,6 +442,17 @@ class NewDevice extends CarouselFixtures.Scripted:
 	## The backdrop and whether its pixel veil moves, as the plugin reads them at start: a fresh install's by default.
 	var chosen_backdrop := &"light"
 	var pixel_veil := true
+	## The wall's settings, as stored: a fresh install's by default.
+	var wall_gradient := &"theme"
+	var wall_pattern := &"none"
+	var wall_colour := &"console"
+	var wall_speed := &"normal"
+	var wall_strength := &"medium"
+	## The player's shaders, as kept, how many times they were, and the text of the shader picked or in the gallery.
+	var shaders := ""
+	var shaders_kept := 0
+	var shader_text := "uniform float u_time;\nuniform float u_glow; // default 0.5 (0 to 1)\n" \
+		+ "void main() { gl_FragColor = vec4(u_glow * u_time); }"
 	## The two settings of the server's games, as stored.
 	var notifications := true
 	var after_download := &"wait"
@@ -534,6 +545,8 @@ class NewDevice extends CarouselFixtures.Scripted:
 		var answer := {"ok": true, "first_launch": first_launch, "games_float": games_float, "pixel_veil": pixel_veil,
 			"games_in_line": games_in_line, "preferred_regions": preferred_regions, "languages": languages,
 			"notifications": notifications, "after_download": after_download}
+		for key in ShaderWall.SETTINGS:
+			answer[key] = get(key)
 		if button_style:
 			answer["button_style"] = button_style
 		if preferred_region:
@@ -543,7 +556,32 @@ class NewDevice extends CarouselFixtures.Scripted:
 		return AndroidServices.SettingsAnswer.new(answer)
 
 	func backdrop() -> AndroidServices.BackdropAnswer:
-		return AndroidServices.BackdropAnswer.new({"backdrop": chosen_backdrop, "pixel_veil": pixel_veil})
+		var answer := {"backdrop": chosen_backdrop, "pixel_veil": pixel_veil}
+		for key in ShaderWall.SETTINGS:
+			answer[key] = get(key)
+		return AndroidServices.BackdropAnswer.new(answer)
+
+	func kept_shaders() -> String:
+		return shaders
+
+	func keep_shaders(text: String) -> AndroidServices.Result:
+		var answer := await _answer(Request.KEEP_SHADERS)
+		if answer["ok"]:
+			shaders = text
+			shaders_kept += 1
+		return AndroidServices.Result.new(answer)
+
+	func pick_shader() -> AndroidServices.ShaderText:
+		return AndroidServices.ShaderText.new((await _answer(Request.PICK_SHADER)).merged({"name": "Lamp", "source": shader_text}))
+
+	func gallery_shaders() -> AndroidServices.ShaderText:
+		return AndroidServices.ShaderText.new((await _answer(Request.GALLERY_SHADERS)).merged(
+			{"source": JSON.stringify({"shaders": ["drape", "wax"]})}))
+
+	func gallery_shader(slug: String) -> AndroidServices.ShaderText:
+		return AndroidServices.ShaderText.new((await _answer(Request.GALLERY_SHADER)).merged({"name": slug, "source": shader_text,
+			"about": JSON.stringify({"name": slug.capitalize(), "author": "E. T. Carter", "params": [
+				{"uniform": "u_glow", "label": "Glow", "min": 0.0, "max": 2.0, "step": 0.5, "default": 1.0}]})}))
 
 	func library() -> AndroidServices.LibraryAnswer:
 		await _frames(1)

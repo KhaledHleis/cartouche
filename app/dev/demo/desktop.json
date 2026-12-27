@@ -1037,6 +1037,11 @@
         "games_in_line": false,
         "notifications": true,
         "after_download": "wait",
+        "wall_gradient": "theme",
+        "wall_pattern": "none",
+        "wall_colour": "console",
+        "wall_speed": "normal",
+        "wall_strength": "medium",
         "button_styles": [
             "xbox",
             "nintendo",
@@ -1079,11 +1084,58 @@
             "dark",
             "light_grey",
             "anthracite",
+            "midnight",
+            "pine",
+            "plum",
+            "blossom",
+            "mint",
             "device"
         ],
         "after_downloads": [
             "wait",
             "put_in"
+        ],
+        "wall_gradients": [
+            "theme",
+            "pools",
+            "marble",
+            "sweep",
+            "aurora",
+            "waves",
+            "halo",
+            "blend",
+            "corners"
+        ],
+        "wall_patterns": [
+            "none",
+            "dots",
+            "mesh",
+            "triangles",
+            "chladni",
+            "bubbles",
+            "ribbons",
+            "sparkles",
+            "hexagons",
+            "ripples"
+        ],
+        "wall_colours": [
+            "console",
+            "ember",
+            "deep_sea",
+            "forest",
+            "violet",
+            "rose",
+            "mono"
+        ],
+        "wall_speeds": [
+            "slow",
+            "normal",
+            "fast"
+        ],
+        "wall_strengths": [
+            "faint",
+            "medium",
+            "strong"
         ]
     },
     "refresh_answer": {

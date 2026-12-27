@@ -8,6 +8,7 @@ import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.provider.DocumentsContract
+import android.provider.OpenableColumns
 import android.provider.Settings
 import app.cartouche.android.apps.AppsConsole
 import app.cartouche.android.apps.InstalledApps
@@ -16,6 +17,7 @@ import app.cartouche.android.art.ArtService
 import app.cartouche.android.art.ArtStore
 import app.cartouche.android.art.Credentials
 import app.cartouche.android.art.FoundArt
+import app.cartouche.android.art.JavaHttp
 import app.cartouche.android.art.LabelChoices
 import app.cartouche.android.art.OwnPictures
 import app.cartouche.android.art.Textures
@@ -32,6 +34,9 @@ import app.cartouche.android.library.LibraryService
 import app.cartouche.android.library.Shown
 import app.cartouche.android.server.SaveTarget
 import app.cartouche.android.server.ServerBridge
+import app.cartouche.android.shaders.ShaderGallery
+import app.cartouche.android.shaders.ShaderStore
+import app.cartouche.android.shaders.pickedShader
 import app.cartouche.android.storage.FactsStore
 import app.cartouche.android.storage.Folders
 import app.cartouche.android.storage.LibraryStore
@@ -124,6 +129,9 @@ public class CartouchePlugin internal constructor(godot: Godot, private val thre
     private val curtain by lazy { Curtain(context.applicationContext, scope) }
     private val pendingPick = pendingPicker()
     private val pendingPicture = pendingPicker()
+    private val pendingShader = pendingPicker()
+    private val shaderStore by lazy { ShaderStore(File(context.filesDir, "shaders.json")) }
+    private val shaderGallery by lazy { ShaderGallery(JavaHttp("Cartouche")) }
 
     /** A folder picked for an emulator's saves, or for the saves beside a console's games: its emulator, and the console. */
     private val pendingSaveFolder = pendingPicker()
@@ -399,6 +407,31 @@ public class CartouchePlugin internal constructor(godot: Godot, private val thre
     public fun pickLabelPicture(requestId: Int): Unit =
         picking(requestId, pendingPicture) { launcher.pickPicture(it, REQUEST_PICK_PICTURE) }
 
+    /** The background shaders the player brought in, as [keepShaders] was given them, at once: the first frame may show one. */
+    @UsedByGodot
+    public fun keptShaders(): String = shaderStore.text()
+
+    @UsedByGodot
+    public fun keepShaders(requestId: Int, text: String): Unit = onLibrary(requestId) {
+        shaderStore.keep(text).mapLeft { it.failed }.bind()
+        Payload.NONE
+    }
+
+    /** Answers with [Sent.ShaderText], the text of the file picked. */
+    @UsedByGodot
+    public fun pickShader(requestId: Int): Unit = picking(requestId, pendingShader) { launcher.pickShader(it, REQUEST_PICK_SHADER) }
+
+    /** Answers with [Sent.ShaderText], shader.gallery's list; asked only once the player opens it. */
+    @UsedByGodot
+    public fun galleryShaders(requestId: Int): Unit = answering(requestId) { payload(onNetwork { shaderGallery.list() }.bind()) }
+
+    /** Answers with [Sent.ShaderText], shader.gallery's shader [slug] and its description. */
+    @UsedByGodot
+    public fun galleryShader(requestId: Int, slug: String): Unit =
+        answering(requestId) { payload(onNetwork { shaderGallery.shader(slug) }.bind()) }
+
+    private suspend fun <T> onNetwork(work: suspend () -> T): T = withContext(Dispatchers.IO) { work() }
+
     private fun picking(requestId: Int, pending: PendingPick<Failed>, open: (Activity) -> Either<LaunchFailure, Unit>): Unit =
         onActivity(requestId) { act ->
             scope.launch(Dispatchers.Main) {
@@ -415,6 +448,7 @@ public class CartouchePlugin internal constructor(godot: Godot, private val thre
         when (requestCode) {
             REQUEST_PICK_FOLDER -> folderPicked(picked)
             REQUEST_PICK_PICTURE -> picturePicked(picked)
+            REQUEST_PICK_SHADER -> shaderPicked(picked)
             REQUEST_WRITE_FOLDER -> serverBridge.writeGranted(picked)
             REQUEST_SAVE_FOLDER -> saveFolderPicked(picked)
         }
@@ -436,6 +470,22 @@ public class CartouchePlugin internal constructor(godot: Godot, private val thre
     }
 
     // A result reaching a restarted process belongs to no request: nothing is copied.
+    private fun shaderPicked(picked: Option<Uri>) = pendingShader.end().onSome { requestId ->
+        answering(requestId) {
+            val uri = picked.getOrElse { raise(Failed(Code.CANCELLED, "Picker closed without a file")) }
+            val files = context.contentResolver
+            val text =
+                withContext(Dispatchers.IO) {
+                    val name =
+                        files.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null).toOption().flatMap { row ->
+                            row.use { if (it.moveToFirst()) it.getString(0).toOption() else None }
+                        }
+                    pickedShader(name.getOrElse { "" }) { files.openInputStream(uri) }
+                }
+            payload(text.bind())
+        }
+    }
+
     private fun picturePicked(picked: Option<Uri>) = pendingPicture.end().onSome { requestId ->
         scope.launch {
             timed("art", { _: Unit, took -> "picture picked and copied in ${took.inWholeMilliseconds} ms" }) {
@@ -1146,6 +1196,8 @@ public class CartouchePlugin internal constructor(godot: Godot, private val thre
         const val REQUEST_PICK_FOLDER = 0xCA27
 
         const val REQUEST_PICK_PICTURE = 0xCA28
+
+        const val REQUEST_PICK_SHADER = 0xCA2B
 
         const val REQUEST_WRITE_FOLDER = 0xCA29
 

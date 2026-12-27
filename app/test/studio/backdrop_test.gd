@@ -3,8 +3,11 @@ extends GdUnitTestSuite
 ## The backdrop shown: its palettes as the tokens give them, and the theme it changes and gives back.
 
 
+const ShaderWallTest := preload("res://test/studio/shader_wall_test.gd")
+
+
 func after_test() -> void:
-	Backdrop.show(&"light", true)
+	Backdrop.show(&"light", true, ShaderWall.new())
 
 
 func test_every_value_of_every_scheme_is_a_field_of_its_palette() -> void:
@@ -16,16 +19,24 @@ func test_every_value_of_every_scheme_is_a_field_of_its_palette() -> void:
 			assert_bool(palette.get(key) == values[key]).override_failure_message("%s.%s" % [scheme, key]).is_true()
 
 
-func test_the_backgrounds_offered_are_those_the_plugin_stores_each_drawing_its_scheme_and_device_following_the_system() -> void:
+func test_the_themes_offered_are_those_the_plugin_stores_each_drawing_its_palette_and_device_following_the_system() -> void:
 	var stored: PackedStringArray = DesktopPlugin.settings_of(DesktopPlugin.demo("settings"))["backdrops"]
-	var offered := PackedStringArray(Backdrop.NAMES.keys())
-	assert_array(offered).is_equal(stored)
-	for key in offered:
-		if key != "device":
-			assert_str(StudioTokens.Scheme.find_key(Backdrop.scheme_of(key))).is_equal(key.to_upper())
-	var drawn := PackedStringArray(StudioTokens.Scheme.keys()).duplicate()
-	drawn.append("DEVICE")
-	assert_array(drawn).is_equal(PackedStringArray(Array(offered).map(func(key: String) -> String: return key.to_upper())))
+	assert_array(PackedStringArray(Backdrop.NAMES.keys())).is_equal(stored)
+	var drawn := PackedStringArray(StudioTokens.Scheme.keys().map(func(key: String) -> String: return key.to_lower()))
+	drawn.append_array(PackedStringArray(TintedSchemes.keys()))
+	drawn.append("device")
+	assert_array(drawn).is_equal(stored)
+	for key: StringName in Backdrop.NAMES:
+		if key != &"device":
+			assert_object(Backdrop.palette_of(key)).is_same(Palette.named(key))
+
+
+## A tinted theme's text reads on its wall as its scheme's does.
+func test_a_tinted_theme_s_text_reads_on_its_wall() -> void:
+	for key in TintedSchemes.keys():
+		var palette := Palette.named(key)
+		for wall: Color in [palette.wall_low, palette.wall_high]:
+			assert_float(ShaderWallTest.contrast(palette.ink, wall)).override_failure_message(key).is_greater(4.5)
 
 
 func test_a_backdrop_shown_tells_every_control_once_and_light_again_gives_the_theme_back_as_made() -> void:

@@ -22,6 +22,7 @@ const DEMO := "res://dev/demo/desktop.json"
 ## The demo's made-up game server as the core records it (`ServerRecord.kt`), kept up to date by the same test.
 const SERVER := "res://dev/demo/server.json"
 const _VARIANTS := "user://console-variants.json"
+const _SHADERS := "user://shaders.json"
 const _APPROVED_S := 3.0
 ## The made-up server's icon of its console `neogeo` (the other consoles Cartouche does not take have none): a plain
 ## drawing of a console, as RomM's icons are, kept in the run's own data as the plugin keeps the server's.
@@ -139,8 +140,8 @@ func load_snapshot(folder: String) -> void:
 
 ## Debug builds: starts on the backdrop named [param chosen] (a `backdrop` wire name, `--backdrop=dark`), the veil
 ## still when [param veil] is `off` (`--pixel-veil=off`); the stored ones when empty. A name that is no backdrop's is
-## traced and left aside.
-func start_with_backdrop(chosen: String, veil: String) -> void:
+## traced and left aside. [param wall] is a wall's settings by their key (`--wall-gradient=aurora`), read the same way.
+func start_with_backdrop(chosen: String, veil: String, wall: Dictionary[StringName, String]) -> void:
 	if StringName(chosen) in Backdrop.NAMES:
 		_settings["backdrop"] = chosen
 	elif chosen:
@@ -148,6 +149,12 @@ func start_with_backdrop(chosen: String, veil: String) -> void:
 			", ".join(PackedStringArray(Backdrop.NAMES.keys()))])
 	if veil:
 		_settings["pixel_veil"] = veil != "off"
+	for key in wall:
+		if StringName(wall[key]) in ShaderWall.SETTINGS[key]:
+			_settings[key] = wall[key]
+		elif wall[key]:
+			Diagnostics.trace("backdrop", "%s=%s refused, not one of %s" % [key, wall[key],
+				", ".join(PackedStringArray(ShaderWall.SETTINGS[key].keys()))])
 
 
 ## Debug builds: the stored library could not be read (`--library-unreadable`): the start finds no console, and is
@@ -547,7 +554,49 @@ func saveSetting(_id: int, key: String, value: String) -> String:
 
 
 func backdrop() -> String:
-	return JSON.stringify({"backdrop": _settings["backdrop"], "pixel_veil": _settings["pixel_veil"]})
+	var answer := {"backdrop": _settings["backdrop"], "pixel_veil": _settings["pixel_veil"]}
+	for key in ShaderWall.SETTINGS:
+		answer[key] = _settings[key]
+	return JSON.stringify(answer)
+
+
+## Kept in the run's own data, as the plugin keeps them.
+func keptShaders() -> String:
+	return FileAccess.get_file_as_string(_SHADERS) if FileAccess.file_exists(_SHADERS) else ""
+
+
+func keepShaders(_id: int, text: String) -> String:
+	var file := FileAccess.open(_SHADERS, FileAccess.WRITE)
+	if not file:
+		return JSON.stringify({"ok": false, "code": "folder_unavailable"})
+	file.store_string(text)
+	return JSON.stringify({"ok": true})
+
+
+## shader.gallery's list, from the copy of the site in `--shader-gallery=DIR` (its `manifest.json`, then a folder per
+## shader); out of reach without one: only the plugin goes on the network.
+func galleryShaders(_id: int) -> String:
+	return _gallery_text("", "manifest.json", "")
+
+
+func galleryShader(_id: int, slug: String) -> String:
+	return _gallery_text(slug, slug.path_join("shader.frag"), slug.path_join("meta.json"))
+
+
+## The file `--shader-file=PATH`, as if picked.
+func pickShader(_id: int) -> String:
+	var path := Diagnostics.argument("shader-file")
+	if not FileAccess.file_exists(path):
+		return JSON.stringify({"ok": false, "code": "cancelled"})
+	return JSON.stringify({"ok": true, "name": path.get_file().get_basename(), "source": FileAccess.get_file_as_string(path)})
+
+
+static func _gallery_text(shader: String, source: String, about: String) -> String:
+	var folder := Diagnostics.argument("shader-gallery")
+	if folder.is_empty() or not FileAccess.file_exists(folder.path_join(source)):
+		return JSON.stringify({"ok": false, "code": "server_unreachable"})
+	return JSON.stringify({"ok": true, "name": shader, "source": FileAccess.get_file_as_string(folder.path_join(source)),
+		"about": FileAccess.get_file_as_string(folder.path_join(about)) if about else ""})
 
 
 func scanPlatform(_id: int, _platform_id: String) -> String:
