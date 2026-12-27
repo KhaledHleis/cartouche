@@ -1,0 +1,155 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://carousel/consoles/console_model.gd" id="1"]
+[ext_resource type="Resource" path="res://carousel/consoles/android/android_shape.tres" id="2"]
+[ext_resource type="Shader" path="res://carousel/models/solid.gdshader" id="solid"]
+[ext_resource type="Script" path="res://carousel/consoles/console_part.gd" id="part"]
+[ext_resource type="ArrayMesh" path="res://carousel/consoles/android/meshes/body.res" id="body"]
+[ext_resource type="ArrayMesh" path="res://carousel/consoles/android/meshes/glass.res" id="glass"]
+[ext_resource type="ArrayMesh" path="res://carousel/consoles/android/meshes/screen.res" id="screen"]
+[ext_resource type="ArrayMesh" path="res://carousel/consoles/android/meshes/icons_blue.res" id="icons_blue"]
+[ext_resource type="ArrayMesh" path="res://carousel/consoles/android/meshes/icons_green.res" id="icons_green"]
+[ext_resource type="ArrayMesh" path="res://carousel/consoles/android/meshes/icons_yellow.res" id="icons_yellow"]
+[ext_resource type="ArrayMesh" path="res://carousel/consoles/android/meshes/icons_red.res" id="icons_red"]
+[ext_resource type="ArrayMesh" path="res://carousel/consoles/android/meshes/front_camera.res" id="front_camera"]
+[ext_resource type="ArrayMesh" path="res://carousel/consoles/android/meshes/volume.res" id="volume"]
+[ext_resource type="ArrayMesh" path="res://carousel/consoles/android/meshes/power.res" id="power"]
+[ext_resource type="ArrayMesh" path="res://carousel/consoles/android/meshes/camera.res" id="camera"]
+[ext_resource type="ArrayMesh" path="res://carousel/consoles/android/meshes/lenses.res" id="lenses"]
+
+[sub_resource type="ShaderMaterial" id="body_material"]
+shader = ExtResource("solid")
+shader_parameter/albedo = Color(0.24, 0.62, 0.42, 1)
+shader_parameter/roughness = 0.42
+shader_parameter/clearcoat = 0.4
+
+[sub_resource type="ShaderMaterial" id="glass_material"]
+shader = ExtResource("solid")
+shader_parameter/albedo = Color(0.02, 0.022, 0.026, 1)
+shader_parameter/roughness = 0.12
+
+[sub_resource type="ShaderMaterial" id="screen_material"]
+resource_local_to_scene = true
+shader = ExtResource("solid")
+shader_parameter/albedo = Color(0.03, 0.045, 0.06, 1)
+shader_parameter/roughness = 0.15
+shader_parameter/emission = Color(0.16, 0.42, 0.5, 1)
+shader_parameter/emission_energy = 0.0
+
+[sub_resource type="ShaderMaterial" id="icons_blue_material"]
+shader = ExtResource("solid")
+shader_parameter/albedo = Color(0.2, 0.47, 0.95, 1)
+shader_parameter/roughness = 0.4
+
+[sub_resource type="ShaderMaterial" id="icons_green_material"]
+shader = ExtResource("solid")
+shader_parameter/albedo = Color(0.2, 0.7, 0.4, 1)
+shader_parameter/roughness = 0.4
+
+[sub_resource type="ShaderMaterial" id="icons_yellow_material"]
+shader = ExtResource("solid")
+shader_parameter/albedo = Color(0.96, 0.72, 0.13, 1)
+shader_parameter/roughness = 0.4
+
+[sub_resource type="ShaderMaterial" id="icons_red_material"]
+shader = ExtResource("solid")
+shader_parameter/albedo = Color(0.91, 0.3, 0.24, 1)
+shader_parameter/roughness = 0.4
+
+[sub_resource type="ShaderMaterial" id="front_camera_material"]
+shader = ExtResource("solid")
+shader_parameter/albedo = Color(0.005, 0.005, 0.01, 1)
+shader_parameter/roughness = 0.1
+
+[sub_resource type="ShaderMaterial" id="volume_material"]
+shader = ExtResource("solid")
+shader_parameter/albedo = Color(0.17, 0.48, 0.32, 1)
+shader_parameter/roughness = 0.4
+
+[sub_resource type="ShaderMaterial" id="power_material"]
+shader = ExtResource("solid")
+shader_parameter/albedo = Color(0.17, 0.48, 0.32, 1)
+shader_parameter/roughness = 0.4
+
+[sub_resource type="ShaderMaterial" id="camera_material"]
+shader = ExtResource("solid")
+shader_parameter/albedo = Color(0.17, 0.48, 0.32, 1)
+shader_parameter/roughness = 0.35
+
+[sub_resource type="ShaderMaterial" id="lenses_material"]
+shader = ExtResource("solid")
+shader_parameter/albedo = Color(0.02, 0.02, 0.03, 1)
+shader_parameter/roughness = 0.1
+
+[sub_resource type="Resource" id="power_part"]
+script = ExtResource("part")
+property = &"power_mm"
+node = NodePath("Power")
+motion = 1
+axis = Vector3(-1, 0, 0)
+role = 7
+open = 0.5
+
+[sub_resource type="Resource" id="light_part"]
+script = ExtResource("part")
+property = &"light_energy"
+node = NodePath("Screen")
+motion = 2
+role = 2
+open = 1.2
+
+[node name="Android" type="Node3D"]
+script = ExtResource("1")
+shape = ExtResource("2")
+parts = Array[ExtResource("part")]([SubResource("power_part"), SubResource("light_part")])
+way_in = Vector3(0, 0, 1)
+pose_degrees = Vector3(12, -24, 0)
+
+[node name="Body" type="MeshInstance3D" parent="."]
+mesh = ExtResource("body")
+surface_material_override/0 = SubResource("body_material")
+
+[node name="Glass" type="MeshInstance3D" parent="."]
+mesh = ExtResource("glass")
+surface_material_override/0 = SubResource("glass_material")
+
+[node name="Screen" type="MeshInstance3D" parent="."]
+mesh = ExtResource("screen")
+surface_material_override/0 = SubResource("screen_material")
+
+[node name="IconsBlue" type="MeshInstance3D" parent="."]
+mesh = ExtResource("icons_blue")
+surface_material_override/0 = SubResource("icons_blue_material")
+
+[node name="IconsGreen" type="MeshInstance3D" parent="."]
+mesh = ExtResource("icons_green")
+surface_material_override/0 = SubResource("icons_green_material")
+
+[node name="IconsYellow" type="MeshInstance3D" parent="."]
+mesh = ExtResource("icons_yellow")
+surface_material_override/0 = SubResource("icons_yellow_material")
+
+[node name="IconsRed" type="MeshInstance3D" parent="."]
+mesh = ExtResource("icons_red")
+surface_material_override/0 = SubResource("icons_red_material")
+
+[node name="FrontCamera" type="MeshInstance3D" parent="."]
+mesh = ExtResource("front_camera")
+surface_material_override/0 = SubResource("front_camera_material")
+
+[node name="Volume" type="MeshInstance3D" parent="."]
+mesh = ExtResource("volume")
+surface_material_override/0 = SubResource("volume_material")
+
+[node name="Power" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.368, 0.26, 0)
+mesh = ExtResource("power")
+surface_material_override/0 = SubResource("power_material")
+
+[node name="Camera" type="MeshInstance3D" parent="."]
+mesh = ExtResource("camera")
+surface_material_override/0 = SubResource("camera_material")
+
+[node name="Lenses" type="MeshInstance3D" parent="."]
+mesh = ExtResource("lenses")
+surface_material_override/0 = SubResource("lenses_material")

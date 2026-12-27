@@ -1,6 +1,19 @@
 {
   "about": "each medium's pose on the games screen (position in the fitted design frame, rotation in degrees); posed by hand",
   "media": {
+    "app_tile": {
+      "position": [
+        0,
+        0.2,
+        0
+      ],
+      "rotation": [
+        -10,
+        18,
+        0
+      ],
+      "scale": 0.95
+    },
     "dreamcast_gd": {
       "position": [
         0,

@@ -835,3 +835,68 @@ msgstr "as imagens pertencem a seus donos"
 
 msgid "Juan Linietsky, Ariel Manzur and Godot contributors"
 msgstr "Juan Linietsky, Ariel Manzur e os colaboradores do Godot"
+
+msgid "Android apps"
+msgstr "Aplicativos Android"
+
+msgid "Reading the apps…"
+msgstr "Lendo os aplicativos…"
+
+msgid "The apps could not be read."
+msgstr "Não foi possível ler os aplicativos."
+
+msgid "Not installed"
+msgstr "Não instalado"
+
+msgid "Take off"
+msgstr "Tirar"
+
+msgid "Put on"
+msgstr "Adicionar"
+
+msgid "New shortcut"
+msgstr "Novo atalho"
+
+msgid "Change the shortcut"
+msgstr "Alterar o atalho"
+
+msgid "Its name on the console"
+msgstr "O nome dele no console"
+
+msgid "An address to open, or options as am start takes them: -d address, -a action, --es name text"
+msgstr "Um endereço para abrir, ou opções como as do am start: -d endereço, -a ação, --es nome texto"
+
+msgid "These arguments are not written right: {detail}"
+msgstr "Estes argumentos não estão escritos corretamente: {detail}"
+
+msgid "Paste"
+msgstr "Colar"
+
+msgid "Remove the console"
+msgstr "Remover o console"
+
+msgid "App icon"
+msgstr "Ícone do aplicativo"
+
+msgid "No apps yet"
+msgstr "Ainda não há aplicativos"
+
+msgid "Go back and edit the console to choose them"
+msgstr "Volte e edite o console para escolhê-los"
+
+msgid "This app is no longer installed."
+msgstr "Este aplicativo não está mais instalado."
+
+msgid "The app could not be opened."
+msgstr "Não foi possível abrir o aplicativo."
+
+msgid "Its apps and shortcuts will be removed from Cartouche. The apps stay installed."
+msgstr "Seus aplicativos e atalhos serão removidos do Cartouche. Os aplicativos continuam instalados."
+
+msgid "You choose its apps next."
+msgstr "Os aplicativos são escolhidos em seguida."
+
+msgid "{count} app on the console"
+msgid_plural "{count} apps on the console"
+msgstr[0] "{count} aplicativo no console"
+msgstr[1] "{count} aplicativos no console"

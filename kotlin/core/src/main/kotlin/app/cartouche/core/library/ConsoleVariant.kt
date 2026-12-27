@@ -83,6 +83,9 @@ public enum class ConsoleVariant(public val platform: PlatformId) {
 
     @SerialName("ds_lite")
     DS_LITE(PlatformId("nds")),
+
+    @SerialName("android")
+    ANDROID(AppEntry.PLATFORM),
     ;
 
     public companion object {

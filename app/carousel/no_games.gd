@@ -9,6 +9,8 @@ const _LINE_PX := 24
 ## The folder's line and the "or", quieter than the title.
 const _QUIET := 0.62
 
+## Whether the console holds apps, not games.
+var _of_apps := false
 var _title := _label(_TITLE_PX)
 var _folder := _label(_LINE_PX)
 var _server := HBoxContainer.new()
@@ -39,8 +41,12 @@ func _notification(what: int) -> void:
 		_name()
 
 
-## Shown, with the way up to the server's games when [param with_server] (it holds games of the console).
-func show_for(with_server: bool) -> void:
+## Shown, with the way up to the server's games when [param with_server] (it holds games of the console); for the
+## Android console ([param of_apps]), it says how to choose its apps instead.
+func show_for(with_server: bool, of_apps := false) -> void:
+	if of_apps != _of_apps:
+		_of_apps = of_apps
+		_name()
 	_server.visible = with_server
 	show()
 
@@ -51,8 +57,8 @@ func served() -> bool:
 
 
 func _name() -> void:
-	_title.text = tr("No games yet")
-	_folder.text = tr("Copy games into its folder")
+	_title.text = tr("No apps yet") if _of_apps else tr("No games yet")
+	_folder.text = tr("Go back and edit the console to choose them") if _of_apps else tr("Copy games into its folder")
 	_or.text = tr("or")
 
 

@@ -10,6 +10,7 @@ extracts (`art/`, `box_art/`), its reference titles (`titles/`), its ScreenScrap
 and for a cartridge its ROM checksums (`prints/`). A platform no reference list (No-Intro, Redump) covers has no
 titles, prints, texture table or box extract (a box is found by its game's reference name): it is named in
 NO_REFERENCE_LIST, and its labels come from LaunchBox by title.
+The consoles of NO_ART hold no games: nothing is looked for.
 
 Usage: scripts/art_tables.py   fails, naming what is missing, when a playable console lacks any of these
 """
@@ -22,6 +23,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "app" / "data"
 # No-Intro and Redump publish no Switch list.
 NO_REFERENCE_LIST = {"switch"}
+# Its entries are the device's own apps, whose labels are their icons.
+NO_ART = {"android"}
 
 
 def playable():
@@ -46,7 +49,7 @@ def missing(platform, profile):
 
 def main():
     profiles = json.loads((DATA / "platforms" / "profiles.json").read_text())
-    gaps = {platform: missing(platform, profiles.get(platform, {})) for platform in sorted(playable())}
+    gaps = {platform: missing(platform, profiles.get(platform, {})) for platform in sorted(playable() - NO_ART)}
     for platform, lacks in gaps.items():
         if lacks:
             print(f"{platform}: no {', no '.join(lacks)}", file=sys.stderr)

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.cartouche.core.launch
 
+import app.cartouche.core.ContentUri
 import app.cartouche.core.PackageName
 import app.cartouche.core.longOrNone
 import arrow.core.Either
@@ -12,6 +13,7 @@ import arrow.core.getOrNone
 import arrow.core.raise.Raise
 import arrow.core.raise.either
 import arrow.core.raise.ensure
+import arrow.core.recover
 import arrow.core.toOption
 
 /**
@@ -31,19 +33,24 @@ import arrow.core.toOption
  * Grammar, a subset of `am start` with its value syntax:
  * - tokens are separated by whitespace; `'…'` is literal, `"…"` honours `\"` and `\\`, and outside
  *   quotes `\` escapes the next character;
- * - options: `-n` component, `-a` action, `-d` data URI, `-t` MIME type, `-c` category, `-f` flags
+ * - options: `-n` component, `-p` package, `-a` action, `-d` data URI, `-t` MIME type, `-c` category, `-f` flags
  *   (the last one wins; unlike `am`, it keeps the switches' flags whatever the order), extras
  *   `-e`/`--es`, `--esn`, `--ez`, `--ei`, `--el`, `--ef`, `--eu`, `--esa` (comma-separated, `\,` for
  *   a comma; placeholder values may contain commas), and the [ActivitySwitch] options, whose flags
  *   add to `-f`;
- * - `{file.uri}` and `{file.path}` in any value except the component are placeholders ([GameFile]).
+ * - `{file.uri}` and `{file.path}` in any value except the component and the package are placeholders ([GameFile]).
  *
  * Templates are third-party data, so they never decide URI permissions: `--grant-*` switches and
  * [GrantFlags] bits in `-f` are rejected, and the only content URI a launch may hand where Android
  * grants access with the intent (data, `--eu`) is the game's own, through `{file.uri}` exactly.
  */
 public object LaunchTemplate {
-    public fun parse(text: String): Either<TemplateError, Template> = either { parseTokens(tokenize(text).bind()) }
+    public fun parse(text: String): Either<TemplateError, Template> = either {
+        arguments(text).bind().also { ensure(it.component.isSome() || it.action.isSome()) { TemplateError.MissingTarget } }
+    }
+
+    /** [text] read as a template that need not say what it opens: the arguments of an app that is known ([AppLaunch]). */
+    internal fun arguments(text: String): Either<TemplateError, Template> = either { parseTokens(tokenize(text).bind()) }
 
     // A character scanner reads best with a cursor; the mutation never leaves this function.
     internal fun tokenize(text: String): Either<TemplateError, List<String>> = either {
@@ -89,7 +96,6 @@ public object LaunchTemplate {
 
     private tailrec fun Raise<TemplateError>.parseTokens(tokens: List<String>, acc: Template = Template.EMPTY): Template =
         if (tokens.isEmpty()) {
-            ensure(acc.component.isSome() || acc.action.isSome()) { TemplateError.MissingTarget }
             acc
         } else {
             val (next, rest) = parseOption(tokens.first(), tokens.drop(1), acc)
@@ -103,6 +109,7 @@ public object LaunchTemplate {
 
         return when (option) {
             "-n" -> takeOne { acc.copy(component = Some(Component.parse(it).getOrElse { raise(TemplateError.InvalidComponent(it)) })) }
+            "-p" -> takeOne { acc.copy(within = Some(PackageName.parse(it).getOrElse { raise(TemplateError.InvalidPackage(it)) })) }
             "-a" -> takeOne { acc.copy(action = Some(it)) }
             "-d" -> takeOne { acc.copy(data = Some(it)) }
             "-t" -> takeOne { acc.copy(type = Some(it)) }
@@ -166,18 +173,24 @@ public data class Template internal constructor(
     internal val flags: Int,
     internal val switches: Set<ActivitySwitch>,
     internal val extras: List<RawExtra>,
+    /** The only package an implicit intent may open. */
+    internal val within: Option<PackageName> = None,
 ) {
     /** Package that receives the launch; none for an implicit intent resolved by the system. */
-    public val targetPackage: Option<PackageName> get() = component.map { it.packageName }
+    public val targetPackage: Option<PackageName> get() = component.map { it.packageName }.recover { within.bind() }
 
     private val handsGameUri: Boolean
         get() =
             (action.toList() + data.toList() + type.toList() + categories + extras.flatMap { listOf(it.key, it.raw) })
                 .any { "{file.uri}" in it }
 
-    public fun resolve(file: GameFile): Either<TemplateError, LaunchSpec> = either {
-        val values = file.placeholders
+    public fun resolve(file: GameFile): Either<TemplateError, LaunchSpec> =
+        resolve(file.placeholders, Some(file.uri).filter { handsGameUri })
 
+    /** Resolves a template that opens no file: it has no placeholder to fill, and grants nothing. */
+    internal fun resolveAlone(): Either<TemplateError, LaunchSpec> = resolve(emptyMap(), None)
+
+    private fun resolve(values: Map<String, String>, grant: Option<ContentUri>): Either<TemplateError, LaunchSpec> = either {
         // One pass: `replace` visits placeholders in order, so the first missing one is reported.
         fun fill(text: String): String = PLACEHOLDER.replace(text) { match ->
             values.getOrNone(match.groupValues[1]).getOrElse { raise(TemplateError.UnknownPlaceholder(match.groupValues[1])) }
@@ -217,7 +230,8 @@ public data class Template internal constructor(
             flags = flags,
             switches = switches,
             extras = extras.map(::resolveExtra),
-            grant = Some(file.uri).filter { handsGameUri },
+            grant = grant,
+            within = within,
         )
     }
 

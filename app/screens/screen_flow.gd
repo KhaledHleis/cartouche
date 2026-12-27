@@ -13,6 +13,8 @@ extends Control
 
 ## A console was saved or removed: [param library] is the library now.
 signal library_edited(library: AndroidServices.Library)
+## The labels [param labels] of the Android console's apps are stored, their games in the library edited last.
+signal labels_found(labels: Array[AndroidServices.Art])
 ## The welcome, which has no top bar, is over.
 signal welcome_closed
 ## A screen shows, over the carousel's background: the carousel shows nothing else meanwhile.
@@ -39,6 +41,7 @@ var android: AndroidServices = Android:
 			_permission.android = services
 			_add_console.android = services
 			_server.android = services
+			_apps.android = services
 ## Milliseconds since the start, as a held save's two seconds are counted: the engine's clock, a fake one in tests.
 var clock := Callable(Time, &"get_ticks_msec")
 ## Drops the console added from the server's consoles onto the ring ([code](library, platform_id) -> void[/code]),
@@ -81,6 +84,7 @@ var _page: Page
 @onready var _region_screen: CardChoiceScreen = %PreferredRegion
 @onready var _language_screen: CardChoiceScreen = %Language
 @onready var _server: ServerScreen = %Server
+@onready var _apps: AppsScreen = %Apps
 @onready var _credits: CreditsScreen = %Credits
 @onready var _pending: Label = %Saving
 @onready var _settings: SettingsMenu = %Settings
@@ -145,6 +149,7 @@ func add_console() -> bool:
 		added = await place.call(library, platform_id)
 		_add_console.came_back()
 		if added:
+			await _choose_apps_of(platform_id)
 			break
 		outcome = await _form_closed_again()
 	_close()
@@ -186,7 +191,10 @@ func edit_console(platform_id: String) -> bool:
 	_emptied = false
 	for platform in android.catalog.platforms:
 		if platform.id == platform_id:
-			await _edit_platform(platform)
+			if platform_id == AppsScreen.PLATFORM:
+				await _edit_apps(platform)
+			else:
+				await _edit_platform(platform)
 	if not _has_games():
 		await _add_first_console()
 	_close()
@@ -344,6 +352,8 @@ func _add_first_console() -> void:
 	library = _add_console.library
 	var platform_id := _add_console.platform_id
 	arrived = await place.call(library, platform_id)
+	if arrived:
+		await _choose_apps_of(platform_id)
 
 
 ## "Settings" until B; a switch whose save is still under way shows as asked, and holds the card until answered.
@@ -466,6 +476,36 @@ func _edit_platform(platform: AndroidServices.Platform) -> void:
 			failed = true
 		# Back from the confirmation: the form as it was left.
 		outcome = await _form_closed(AddConsole.Kept.new(failed))
+
+
+## The Android console just added: its apps are chosen at once.
+func _choose_apps_of(platform_id: String) -> void:
+	for platform in android.catalog.platforms:
+		if platform.id == platform_id and platform_id == AppsScreen.PLATFORM:
+			await _edit_apps(platform)
+
+
+## The apps of the Android console, [param platform], until they are kept, or the console removed.
+func _edit_apps(platform: AndroidServices.Platform) -> void:
+	var outcome: AppsScreen.Outcome = await _present(_apps)
+	while outcome == AppsScreen.Outcome.REMOVE:
+		var failed := false
+		if await _present(_confirm, ConfirmRemoval.Asked.new(platform.name, 0, ConfirmRemoval.APPS)):
+			var removed := await android.remove_platform(platform.id)
+			if removed.ok:
+				_edited(removed.library)
+				return
+			Diagnostics.trace("screens", "%s not removed (%s): %s" % [platform.id, removed.code, removed.detail])
+			failed = true
+		outcome = await _present(_apps, AddConsole.Kept.new(failed))
+	var kept := _apps.kept
+	if kept == null:
+		return
+	# The console edited stays the one shown.
+	kept.library.selected_shelf = maxi(kept.library.shelves.find_custom(func(shelf: AndroidServices.Shelf) -> bool:
+		return shelf.platform_id == platform.id), 0)
+	_edited(kept.library)
+	labels_found.emit(kept.art)
 
 
 ## How the form, opened for [param request] ([method AddConsole._open]), closed, once what it saved is taken: a

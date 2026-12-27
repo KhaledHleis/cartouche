@@ -5,6 +5,8 @@ extends Page
 ## screen. The focus, the settings' ring round a pill, starts on "Cancel"; B cancels too. It answers whether to remove
 ## (false when cancelled).
 
+## The volume told for the Android console, whose apps are in no folder.
+const APPS := &"apps"
 ## The card's corners, the focus ring's reach past a pill and its corners, as the settings' card and rows have them.
 const _CARD_RADIUS := 28.16
 const _RING := 6.4
@@ -56,6 +58,8 @@ func _open(request: Variant) -> void:
 		&"internal": tr("Your game files stay in the internal storage."),
 	}.get(asked.volume, tr("Your game files stay where they are."))
 	_text.text = goes.format({"count": asked.games}) + " " + stays
+	if asked.volume == APPS:
+		_text.text = tr("Its apps and shortcuts will be removed from Cartouche. The apps stay installed.")
 	_cancel.grab_focus()
 
 
@@ -70,7 +74,7 @@ func _on_remove_pressed() -> void:
 
 
 ## What the page asks about: the platform's name, how many games it has, and the volume its folder is on (`card`,
-## `internal`, or empty when unknown).
+## `internal`, [constant APPS], or empty when unknown).
 class Asked:
 	extends RefCounted
 

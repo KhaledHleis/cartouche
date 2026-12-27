@@ -79,7 +79,8 @@ func fill(answer: AndroidServices.LabelVariants) -> void:
 	clear()
 	for variant in answer.variants:
 		var card := LabelCard.new(variant.region, variant.source,
-			"%s · %s" % [_region_name(variant.region), variant.source_name])
+			tr("App icon") if variant.source == AppsScreen.ICON
+			else "%s · %s" % [_region_name(variant.region), variant.source_name])
 		card.focus_entered.connect(_preview.bind(card))
 		card.pressed.connect(card_pressed.emit.bind(card))
 		_cards.add_child(card)

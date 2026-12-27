@@ -96,6 +96,9 @@ const ServerConsoles := AndroidWire.ServerConsoles
 const ServerConsole := AndroidWire.ServerConsole
 const ServerIcon := AndroidWire.ServerIcon
 const ServerArrivals := AndroidWire.ServerArrivals
+const AppsAnswer := AndroidWire.AppsAnswer
+const InstalledApp := AndroidWire.InstalledApp
+const AppShortcut := AndroidWire.AppShortcut
 
 ## The catalog, loaded when the app starts.
 var catalog := CatalogSummary.new({})
@@ -481,6 +484,31 @@ func choose_label(game: Game, region: String, source: String) -> ArtAnswer:
 ## title again when [param shown] is blank.
 func rename_game(game: Game, shown: String) -> Renamed:
 	return Renamed.new(await _request(&"renameGame", [game.id, shown]))
+
+
+## What the Android console can hold: the device's apps, those on it marked, and its shortcuts.
+func installed_apps() -> AppsAnswer:
+	return AppsAnswer.new(await _request(&"installedApps"))
+
+
+## The apps [param components] (as [method installed_apps] names them) are the Android console's from now on, its
+## shortcuts staying; the answer carries its labels.
+func choose_apps(components: PackedStringArray) -> LibraryAnswer:
+	return LibraryAnswer.new(await _request(&"chooseApps", [components]))
+
+
+## Keeps [param shortcut] on the Android console: a new one when its [code]game_id[/code] is empty, else the one it
+## names, changed. Fails with `no_name`, or `bad_arguments` when they are not written as `am start` takes them.
+func save_shortcut(shortcut: AppShortcut) -> LibraryAnswer:
+	var sent := {"name": shortcut.name, "component": shortcut.component, "arguments": shortcut.arguments}
+	if shortcut.game_id:
+		sent["game_id"] = shortcut.game_id
+	return LibraryAnswer.new(await _request(&"saveShortcut", [sent]))
+
+
+## Removes the app or shortcut [param game_id] from the Android console; the app stays on the device.
+func remove_app(game_id: String) -> LibraryAnswer:
+	return LibraryAnswer.new(await _request(&"removeApp", [game_id]))
 
 
 ## Shows the consoles of [param platform_ids] in that order from now on, after a restart too.

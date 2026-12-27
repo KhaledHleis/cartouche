@@ -19,6 +19,9 @@ extends Page
 ## comes first, chosen ahead, then the folder, which may be empty (the server's games arrive in it), and how the
 ## server's games come ([member server_games]): none yet, or all downloaded and put in.
 ##
+## The Android console ([constant AppsScreen.PLATFORM]) has no emulator, no folder and no option on its files: those lines
+## go, and it is added as it is, its apps chosen next ([AppsScreen]).
+##
 ## It answers how it closed ([enum Outcome]). What it holds chosen is a [FormChoices]; how it moves, a [FormMotion].
 
 ## The form starts to go, given up: the screens behind it may start to come in.
@@ -347,7 +350,14 @@ func _read_players(preferred_id := "", then_add := false, first := false) -> voi
 	_count(then_add)
 
 
+## Whether the platform chosen holds apps, not games.
+func _of_apps() -> bool:
+	return platform_id == AppsScreen.PLATFORM
+
+
 func _show_type() -> void:
+	for line: Control in [_emulator, _folder_field, _subfolders, _discs]:
+		line.visible = not _of_apps()
 	_type.show_value(platform_name() if platform_id else tr("Choose…"), not platform_id.is_empty())
 
 
@@ -363,6 +373,10 @@ func _show_player() -> void:
 ## Once an emulator is chosen, the files it accepts until a folder is chosen, then how many games
 ## that holds; "Add" only when there are some. A console of the server needs none: its folder may be empty.
 func _show_count() -> void:
+	if _of_apps():
+		_set_note(tr("You choose its apps next."), false)
+		_allow_add(true)
+		return
 	var games := _choices.games
 	var note := _choices.note(platform_id)
 	if _from_server and note != FormChoices.Note.INSTALL:
@@ -383,7 +397,11 @@ func _show_count() -> void:
 		FormChoices.Note.COUNTED:
 			_set_note(tr_n("{count} compatible game found", "{count} compatible games found", games).format(
 				{"count": games}) if games > 0 else tr("No compatible game in this folder"), games > 0)
-	_add.disabled = (games < 0 if _from_server else games <= 0) and not _model_only()
+	_allow_add((games >= 0 if _from_server else games > 0) or _model_only())
+
+
+func _allow_add(allowed: bool) -> void:
+	_add.disabled = not allowed
 	# Greyed, "Add" cannot keep the focus: it goes back to the folder, never nowhere.
 	if _add.disabled and _add.has_focus():
 		_folder_field.grab_focus()
@@ -570,7 +588,7 @@ func _on_add_pressed() -> void:
 		Diagnostics.trace("console form", "%s saved: %d games in %d ms" % [platform_id, scanned.report.games,
 			scanned.report.milliseconds])
 		# The folder changed since it was counted: nothing to show, the form stays; one of the server's waits for its games.
-		if scanned.report.games == 0 and not _from_server:
+		if scanned.report.games == 0 and not _from_server and not _of_apps():
 			phase = Phase.LIVE
 			resume()
 			_choices.games = 0

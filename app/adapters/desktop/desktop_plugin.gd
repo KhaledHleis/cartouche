@@ -67,6 +67,8 @@ var _transfer := {}
 var _ticking := false
 ## The server's games put in each console's games since its last read, by platform id.
 var _put_in: Dictionary[String, Array] = {}
+## The made-up device's apps, and those of its Android console.
+var _apps := DesktopApps.new()
 ## Where the device stands with the made-up server, as the plugin sends it ([method pairServer]).
 var _link := {"state": "none"}
 ## The address paired or tried last.
@@ -283,6 +285,55 @@ func setUpPlatform(id: int, platform_id: String, setup: Dictionary) -> String:
 	var story: Dictionary = form().get("library", {})
 	_current = story.duplicate(true)
 	return _keep_variant(id, platform_id, variant) if variant else _form_answer({"library": story})
+
+
+## The console off the ring, its games with it.
+func removePlatform(id: int, platform_id: String) -> String:
+	var shelves: Array = _standing()["shelves"]
+	_current["shelves"] = shelves.filter(func(shelf: Dictionary) -> bool: return shelf["platform_id"] != platform_id)
+	_current["selected_shelf"] = 0
+	var setups: Dictionary = _current.get("setups", {})
+	setups.erase(platform_id)
+	if platform_id == DesktopApps.PLATFORM:
+		_apps.clear()
+	return library(id)
+
+
+func installedApps(_id: int) -> String:
+	return JSON.stringify(_apps.installed(_standing()))
+
+
+func chooseApps(_id: int, components: PackedStringArray) -> String:
+	return JSON.stringify(_apps.choose(_standing(), components))
+
+
+func saveShortcut(_id: int, shortcut: Dictionary) -> String:
+	return JSON.stringify(_apps.save(_standing(), shortcut))
+
+
+func removeApp(_id: int, game_id: String) -> String:
+	return JSON.stringify(_apps.remove(_standing(), game_id))
+
+
+## An app's icon, the one image its label can show; none is known for a game.
+func labelVariants(_id: int, game_id: String) -> String:
+	return JSON.stringify(_apps.variants(game_id) if _apps.has(game_id)
+		else {"ok": false, "code": AndroidServices.Result.UNAVAILABLE})
+
+
+func chooseLabel(_id: int, game_id: String, _region: String, _source: String) -> String:
+	return JSON.stringify(_apps.restore_icon(_standing(), game_id) if _apps.has(game_id)
+		else {"ok": false, "code": AndroidServices.Result.UNAVAILABLE})
+
+
+func pickLabelPicture(_id: int) -> String:
+	return JSON.stringify(_apps.picture())
+
+
+func keepOwnLabel(_id: int, game_id: String, zoom: float, x: float, y: float, _proportion: float) -> String:
+	if not _apps.has(game_id):
+		return JSON.stringify({"ok": false, "code": AndroidServices.Result.UNAVAILABLE})
+	return JSON.stringify(_apps.keep_picture(_standing(), game_id, zoom, Vector2(x, y)))
 
 
 func previewPlatform(_id: int, _platform_id: String, _setup: Dictionary) -> String:
@@ -615,11 +666,20 @@ func orderConsoles(_id: int, platform_ids: PackedStringArray) -> String:
 	return JSON.stringify({"ok": true})
 
 
-## The order the form story holds for [param gap].
-func placeConsole(_id: int, _platform_id: String, gap: int) -> String:
+## The order the form story holds for [param gap]; without one, the library as it now stands with the console there.
+func placeConsole(id: int, platform_id: String, gap: int) -> String:
+	if form().is_empty():
+		var shelves: Array = _standing()["shelves"]
+		var order: Array = shelves.map(func(shelf: Dictionary) -> String: return shelf["platform_id"])
+		order.erase(platform_id)
+		if gap < 0 or gap > order.size():
+			return JSON.stringify({"ok": false, "code": AndroidServices.Result.GAP_OUT_OF_RANGE})
+		order.insert(gap, platform_id)
+		orderConsoles(id, PackedStringArray(order))
+		return JSON.stringify({"ok": true, "order": order})
 	var orders: Dictionary = form().get("placing", {})
-	var order: Array = orders.get(str(gap), [])
-	return _form_answer({"order": order} if orders.has(str(gap)) else {"ok": false, "code": AndroidServices.Result.GAP_OUT_OF_RANGE})
+	var held: Array = orders.get(str(gap), [])
+	return _form_answer({"order": held} if orders.has(str(gap)) else {"ok": false, "code": AndroidServices.Result.GAP_OUT_OF_RANGE})
 
 
 ## Every game can: the insertion plays.
@@ -743,11 +803,16 @@ func _state_view(platform_id: String, ids: Array, search: Dictionary) -> Diction
 	return {"count": ids.size(), "games": games, "groups": groups, "keys": {}}
 
 
-## [param platform_id] set up as [param setup] on the library as it stands, on the ring with no game yet.
-func _set_up(platform_id: String, setup: Dictionary) -> void:
+## The library as it stands, the demo's until a choice is made.
+func _standing() -> Dictionary:
 	if _current.is_empty():
 		_current = demo_library()
-	var setups: Dictionary = _current.get_or_add("setups", {})
+	return _current
+
+
+## [param platform_id] set up as [param setup] on the library as it stands, on the ring with no game yet.
+func _set_up(platform_id: String, setup: Dictionary) -> void:
+	var setups: Dictionary = _standing().get_or_add("setups", {})
 	setups[platform_id] = setup
 	var shelves: Array = _current.get_or_add("shelves", [])
 	if not shelves.any(func(shelf: Dictionary) -> bool: return shelf["platform_id"] == platform_id):

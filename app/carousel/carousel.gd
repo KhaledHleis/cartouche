@@ -246,6 +246,10 @@ func _ready() -> void:
 	var started := Time.get_ticks_msec()
 	_screens.android = android
 	_screens.covering.connect(_on_screens_covering)
+	_screens.labels_found.connect(func(labels: Array[AndroidServices.Art]) -> void:
+		for art in labels:
+			_art.add(art)
+			_row.refresh_label(art.game_id))
 	_screens.form_leaving.connect(_on_screens_form_leaving)
 	_screens.model_shown.connect(_show_variant)
 	_screens.row_switch_kept.connect(func(switch: StringName, on: bool) -> void:
@@ -1276,7 +1280,10 @@ func _on_clock_timeout() -> void:
 func _on_game_launch_failed(code: StringName) -> void:
 	Diagnostics.trace("carousel", "launch failed: %s" % code)
 	var platform := _platforms[_shelves[_shelf].platform_id].name
+	var of_app := _shelves[_shelf].platform_id == AppsScreen.PLATFORM
 	match code:
+		AndroidServices.Result.NOT_INSTALLED when of_app:
+			_show_message(tr("This app is no longer installed."))
 		AndroidServices.Result.NOT_INSTALLED, AndroidServices.Result.NO_PLAYER:
 			_show_message(tr("No {platform} emulator is installed.").format({"platform": platform}))
 		AndroidServices.Result.GAME_MISSING:
@@ -1284,7 +1291,7 @@ func _on_game_launch_failed(code: StringName) -> void:
 		AndroidServices.Result.REHEARSED, AndroidServices.Result.TOO_LATE:
 			pass
 		_:
-			_show_message(tr("The game could not be launched."))
+			_show_message(tr("The app could not be opened.") if of_app else tr("The game could not be launched."))
 
 
 ## Why the launch asks for a folder, just before the system's picker opens on it.
@@ -1529,7 +1536,7 @@ func _show_no_games() -> void:
 		return
 	if served and not (_no_games.visible and _no_games.served()):
 		_shelf_chip.bob()
-	_no_games.show_for(served)
+	_no_games.show_for(served, _shelves[_shelf].platform_id == AppsScreen.PLATFORM)
 
 
 ## Up to the shelf of the selected console's games on the server.

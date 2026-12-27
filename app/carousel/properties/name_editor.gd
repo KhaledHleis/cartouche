@@ -9,13 +9,19 @@ extends Control
 ## OK pressed on the keyboard.
 signal submitted
 
-## The longest name kept, in characters, as `DisplayName` cuts it.
+## The longest name kept, in characters, as `DisplayName` cuts it, and the longest arguments.
 const _LONGEST := 80
+const _LONGEST_ARGUMENTS := 1000
 const _BLANK_ALPHA := 0.45
 
 ## Whether a capital comes first and after a space, as names are written; off for an address, typed as it is on a
 ## keyboard with its shortcuts ([method GamepadKeyboard.build]).
 var names := true
+## Whether an app's arguments are typed ([method GamepadKeyboard.build]), written as they are.
+var arguments := false:
+	set(value):
+		arguments = value
+		names = not value
 
 var _typed := ""
 ## Where the next character goes, in characters from the start.
@@ -35,7 +41,7 @@ func _ready() -> void:
 
 ## Starts from [param current], a blank name falling back to [param own].
 func open(current: String, own: String) -> void:
-	_keyboard.build(not names)
+	_keyboard.build(not names, arguments)
 	_typed = current
 	_caret = 0
 	_own = own
@@ -72,8 +78,13 @@ func space() -> void:
 	_keyboard.space()
 
 
+## Types [param text] at the caret, as its keys would, on one line; nothing when it would be too long.
+func insert(text: String) -> void:
+	_type(" ".join(text.split("\n", false)).strip_edges())
+
+
 func _type(text: String) -> void:
-	if _typed.length() + text.length() <= _LONGEST:
+	if _typed.length() + text.length() <= (_LONGEST_ARGUMENTS if arguments else _LONGEST):
 		Sounds.play(SoundEffects.Cue.TYPE)
 		_typed = _typed.insert(_caret, text)
 		_caret += text.length()
