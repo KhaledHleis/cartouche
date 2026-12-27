@@ -10,7 +10,7 @@ var _system_dark := Backdrop.system_dark
 
 func after_test() -> void:
 	Backdrop.system_dark = _system_dark
-	Backdrop.show(&"light", true)
+	Backdrop.show(&"light", true, ShaderWall.new())
 
 
 func test_the_first_frame_is_drawn_on_the_stored_background_before_the_library_is_read() -> void:

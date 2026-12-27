@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 class_name SettingsMenu
 extends Page
-## The settings on the plain backdrop: the choices, the switches (the backdrop's pixel veil, the games
+## The settings on the plain backdrop: the choices, the switches (the backdrop moving, the games
 ## floating, the games in a line) and the sounds' level, which left and right turn down and up, as a finger on it left or right of its lit
 ## end does. The card shows [constant _SHOWN] lines; the focus scrolls the others in, and an arrow above or below says
 ## lines are hidden that way. It answers the key of the row pressed, or `close` (B), and is asked again after a switch.
@@ -39,8 +39,9 @@ const _LEVEL_REACH := 24.0
 const ROWS: Dictionary[StringName, Dictionary] = {
 	&"button_style": {&"label": "Button style", &"kind": Kind.CHOICE},
 	&"graphics": {&"label": "Graphics", &"kind": Kind.CHOICE},
-	&"backdrop": {&"label": "Background", &"kind": Kind.CHOICE},
-	&"pixel_veil": {&"label": "Animated background", &"kind": Kind.SWITCH, &"note": "A veil of pixels drifts behind the screens"},
+	&"backdrop": {&"label": "Theme", &"kind": Kind.CHOICE},
+	&"wall": {&"label": "Background", &"kind": Kind.CHOICE},
+	&"pixel_veil": {&"label": "Animated background", &"kind": Kind.SWITCH, &"note": "The background moves behind the screens"},
 	&"games_float": {&"label": "Games float", &"kind": Kind.SWITCH, &"note": "The selected game gently rises and falls"},
 	&"games_in_line": {&"label": "Games in a line", &"kind": Kind.SWITCH,
 		&"note": "The games stand in a straight line instead of an arc", &"arc": true},
@@ -492,6 +493,7 @@ func show_choices(region: String, language: String, after_download: StringName) 
 	_rows_of[&"button_style"].show_value(Controls.style_name())
 	_rows_of[&"graphics"].show_value(tr(EdgeSmoothingScreen.NAMES[EdgeSmoothingScreen.of(get_viewport())]))
 	_rows_of[&"backdrop"].show_value(tr(Backdrop.NAMES[Backdrop.choice]))
+	_rows_of[&"wall"].show_value(tr(ShaderWall.GRADIENTS[Backdrop.wall.wall_gradient]))
 	_rows_of[&"region"].show_value(region_name(region))
 	_rows_of[&"language"].show_value(Locale.name_of(language))
 	_rows_of[&"after_download"].show_value(tr("Put in by itself") if after_download == &"put_in" else tr("Wait for me to put it in"))

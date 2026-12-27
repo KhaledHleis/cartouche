@@ -16,7 +16,7 @@ func test_closing_settings_reads_the_new_float_choice_before_showing_the_games_a
 	var menu: SettingsMenu = carousel.get_node("%Screens/Settings")
 	await Screens.wait(self, func() -> bool:
 		return menu.is_visible_in_tree() and menu.state == SettingsMenu.State.OPEN)
-	for step in 4:
+	for step in 5:
 		await Screens.action(self, &"ui_down")
 	await Screens.joypad(self, JOY_BUTTON_A)
 	await Screens.wait(self, func() -> bool: return device.games_float)

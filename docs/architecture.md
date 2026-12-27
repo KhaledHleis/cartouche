@@ -64,7 +64,7 @@ Each state is one value with one owner. Read it there; never keep a copy or a fl
 | Each console of the row | `ConsoleRow.Item`, with its place on the ring in `ConsoleRow.OnRing` | `ConsoleRow.Stand` is where a console's silhouette stands on the ring |
 | The search ribbon | `SearchModel`, a class with no node | A press changes it and answers what `GameSearch` then plays |
 | How the selected game stands | `SelectedStand`, told whole to `ShelfRow` | Posed, tossed, staged for its properties, or outside the row for a launch |
-| The background shown | `Backdrop.palette` | See [Studio](#studio) |
+| The theme and the background shown | `Backdrop.palette`, `Backdrop.wall` | See [Studio](#studio) |
 | The paired server | `ServerLink` (plugin), sealed in `remote/server` | Its token never crosses the wire (INV-19) |
 | The downloads from the user's server | `Transfers` (plugin), its book in `remote/transfers.json` (`TransferBook`, core) | The queue is a `Downloads` (core); every change is kept before a file is touched, so a download cut by the app's end goes on at its next start |
 | What each synced save last agreed with the server | `SaveSync` (plugin), in `remote/saves.json` | A copy of a save is kept before it is replaced (INV-01) |
@@ -140,7 +140,7 @@ The main scene is `app/carousel/carousel.tscn`. Three autoloads start before it:
 | Folder | What it holds |
 |---|---|
 | `app/adapters/` | `AndroidServices`, the only caller of the plugin; `AndroidWire` (generated); `DesktopPlugin`; `AndroidButtons` (each controller mapped as the plugin tells: buttons as Android names them, so A confirms and B goes back, sticks and triggers by the axes it has) |
-| `app/screens/` | `ScreenFlow` and its pages: `Welcome`, the choice pages (`ChoiceScreen`, `CardChoiceScreen`), `CurtainPermission`, `NoConsole`, `AddConsole` (the one form adding and editing a console, with `form_choices.gd` and `form_motion.gd`), `SettingsMenu` and its choice pages (`BackdropScreen`, `ButtonStyleScreen`, `EdgeSmoothingScreen`), `ServerScreen` (the pairing with a RomM server, its code also shown as a `QrCode`), `CreditsScreen` (its list read from `app/data/credits.json`), `ConfirmRemoval`. `Controls` draws buttons in the chosen style (`ButtonGlyph`, `ButtonMark`, `GlyphButton`). The form's own controls: `StepField`, `ModelField`, `ModelSwatches`, `FormToggle`, `FormPill`, painted by `FormPaint`. A choice page's cards: `ChoiceCard` and its kinds (`BackdropCard`, `StyleCard`, `SmoothingCard`). `AddBall` (the "+" above the consoles), `RingView` (the console the form shows, standing as on the consoles screen), `FieldButton` (a settings line), `FocusScale`, `FingerPress` |
+| `app/screens/` | `ScreenFlow` and its pages: `Welcome`, the choice pages (`ChoiceScreen`, `CardChoiceScreen`), `CurtainPermission`, `NoConsole`, `AddConsole` (the one form adding and editing a console, with `form_choices.gd` and `form_motion.gd`), `SettingsMenu` and its choice pages (`BackdropScreen`, `ButtonStyleScreen`, `EdgeSmoothingScreen`), `WallScreen` (the background's settings, a `WallRow` each), `ServerScreen` (the pairing with a RomM server, its code also shown as a `QrCode`), `CreditsScreen` (its list read from `app/data/credits.json`), `ConfirmRemoval`. `Controls` draws buttons in the chosen style (`ButtonGlyph`, `ButtonMark`, `GlyphButton`). The form's own controls: `StepField`, `ModelField`, `ModelSwatches`, `FormToggle`, `FormPill`, painted by `FormPaint`. A choice page's cards: `ChoiceCard` and its kinds (`BackdropCard`, `StyleCard`, `SmoothingCard`). `AddBall` (the "+" above the consoles), `RingView` (the console the form shows, standing as on the consoles screen), `FieldButton` (a settings line), `FocusScale`, `FingerPress` |
 | `app/carousel/` | `Carousel`: the consoles screen, the games screen, the moves between them, input (`HeldDirection`, `Finger`, `StickTurn`, `carousel_touch.gd`). `ShelfRow`: the games row, a fixed pool of `ShelfPlace`s, so its cost does not grow with the library. `GameToss`, `GameCloseUp` (R3: the game in the middle brought close to read its label, lent to a `MediaView` of its own as the properties do, zoomed, moved and turned as a box's close-up), `ConsoleSwitches` (L2 and R2 under the top bar's corners, straight to the next console's games), `NoGames` (a console with no games yet says so), `GameArt` (labels read on a worker thread, textures sent to the GPU within a few milliseconds a frame), `Appearance` (models loaded only when a library needs them), `Resting`. `CarouselLayout` holds the rows' mechanics as pure functions (the frame, a held direction's repeat, the float and sway), `CarouselState` what a press means. `LabelledModel` draws a medium with its label, `ImageReader` reads pictures without stalling a frame, `ProgressRing` shows a label downloading. The top bar's `BatteryChip`, the hints' `ArtBar` |
 | `app/carousel/consoles/` | One folder per console model, and the code they share: `ConsoleManifest`, `ConsoleModel` (the contract, as data), `ConsoleRow`, `LaunchAnimation`, `ConsoleSequence` (into and out of the games), `ConsoleLayer` (the consoles behind the games), the ring (`ConsoleOrder`, `ConsoleWheel`, `ConsolePlacing`, `RingMarks`) |
 | `app/carousel/media/`, `app/carousel/models/` | One folder per medium; `ModelShape`, `ShapedMesh`, `MeshBuilder` and the shared shaders. Models share `solid.gdshader`, `label.gdshader` and a few others, never standard materials: every distinct material is a shader the driver keeps |
@@ -174,8 +174,8 @@ material is a set of pipelines the driver compiles and keeps.
 - Each is two lines over its include file (`solid.gdshaderinc`). Its `_fading` copy is the same code with transparency, used while a
   model fades: `ModelFade.FADING` (`app/carousel/models/model_fade.gd`) pairs them. A shader for models that can
   fade needs both files and its pair there.
-- The look's own shaders are beside what they draw: `satin_panel.gdshader`, `cyclorama.gdshader` and
-  `pixel_veil.gdshader` in `app/studio/`, the rail's in `app/studio/rail/`. A parameter taken from the palette is set
+- The look's own shaders are beside what they draw: `satin_panel.gdshader`, `cyclorama.gdshader`,
+  `pixel_veil.gdshader` and `shader_wall.gdshader` in `app/studio/`, the rail's in `app/studio/rail/`. A parameter taken from the palette is set
   again in `_notification(NOTIFICATION_THEME_CHANGED)`.
 - No test compiles a shader, and a headless run draws nothing: after changing one, run the app, show what it
   draws, and look for SHADER ERROR in the output.
@@ -213,8 +213,8 @@ seconds; a game's properties therefore keep the app awake, their way back being 
   Code that runs at every frame writes only what changed. `at_rest_test.gd` names the nodes still writing.
 - Anything new that moves on its own joins the `paced` group, or keeps the app awake while it plays
   (`Resting.moving`).
-- The one exception is the background's pixel veil, on by default: while it moves, the shown `Cyclorama` is drawn
-  again. With the veil off, rest draws nothing.
+- The one exception is the background, its pixel veil or a shader's wall, moving by default: while it moves, the shown `Cyclorama` is drawn
+  again. With the background still, rest draws nothing.
 - A frame drawn again redraws only what changed below it: each `MediaView` keeps its medium in a picture of its
   own, and the carousel's 3D is not drawn while nothing in it shows (`Carousel.shows_3d`).
 
@@ -230,7 +230,7 @@ translucent frost), text in Plus Jakarta Sans and IBM Plex Mono. Use the piece l
 | A material behind a container | `SatinPanel`, its `look` a `StudioMaterial.Look` (`SATIN`, `FROST`, `KEY`, `PLUS`, `FOCUS`) |
 | A material behind pieces a control draws itself | `SatinPanel.Backing` |
 | A material on Godot's own buttons, fields, cards | `SatinStyle.apply_to` |
-| The backdrop | `Cyclorama`: the background's wall, and the pixel veil over it |
+| The backdrop | `Cyclorama`: the theme's wall and the pixel veil over it, or the wall a shader draws (`ShaderWall`) |
 | Button hints | `ButtonHint` children of the one `HintRow` |
 | Text at the design's exact width | `StudioText.of(role, text)`, then `fit(room)` and `draw(canvas, at, color)`; `StudioLabel` and `StudioPill` for a theme label and a line on a frost pill |
 | A console's logo | `LogoView.show_logo(LogoView.Slot.RAIL_TILE, folder)` |
@@ -239,8 +239,9 @@ translucent frost), text in Plus Jakarta Sans and IBM Plex Mono. Use the piece l
 | Motion | `Motion` (`motion.gd`): `Motion.Spring`, `Motion.curve(Motion.Easing.EASE)` as a tween's interpolator, `Motion.restart(node, old)` for a motion replacing the one before, `Motion.Timeline` for a reversible transition sampled with `Motion.phase` |
 | A place on a screen of any shape | `ScreenLayout`, `StageLens`, `Rests` ([adding-a-screen.md](adding-a-screen.md#screens-of-every-shape)) |
 
-**Backgrounds.** Each background is a scheme of the tokens (`StudioTokens.SCHEMES`), read into typed fields by
-`Palette`. `Backdrop` holds the one palette shown; `Backdrop.show(choice, veil)` changes the project theme's items
+**Themes and backgrounds.** Each theme is a scheme of the tokens (`StudioTokens.SCHEMES`), or one tinted
+(`TintedSchemes`), read into typed fields by `Palette`. `Backdrop` holds the one palette shown, and the wall drawn in
+it (`ShaderWall`: the theme's own, or a shader's); `Backdrop.show(choice, veil, wall)` changes the project theme's items
 and emits the theme's change once. That is how a drawing follows the background:
 
 - a control that reads `Backdrop.palette` in `_draw` needs nothing more;

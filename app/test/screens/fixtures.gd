@@ -442,6 +442,12 @@ class NewDevice extends CarouselFixtures.Scripted:
 	## The backdrop and whether its pixel veil moves, as the plugin reads them at start: a fresh install's by default.
 	var chosen_backdrop := &"light"
 	var pixel_veil := true
+	## The wall's settings, as stored: a fresh install's by default.
+	var wall_gradient := &"theme"
+	var wall_pattern := &"none"
+	var wall_colour := &"console"
+	var wall_speed := &"normal"
+	var wall_strength := &"medium"
 	## The two settings of the server's games, as stored.
 	var notifications := true
 	var after_download := &"wait"
@@ -534,6 +540,8 @@ class NewDevice extends CarouselFixtures.Scripted:
 		var answer := {"ok": true, "first_launch": first_launch, "games_float": games_float, "pixel_veil": pixel_veil,
 			"games_in_line": games_in_line, "preferred_regions": preferred_regions, "languages": languages,
 			"notifications": notifications, "after_download": after_download}
+		for key in ShaderWall.SETTINGS:
+			answer[key] = get(key)
 		if button_style:
 			answer["button_style"] = button_style
 		if preferred_region:
@@ -543,7 +551,10 @@ class NewDevice extends CarouselFixtures.Scripted:
 		return AndroidServices.SettingsAnswer.new(answer)
 
 	func backdrop() -> AndroidServices.BackdropAnswer:
-		return AndroidServices.BackdropAnswer.new({"backdrop": chosen_backdrop, "pixel_veil": pixel_veil})
+		var answer := {"backdrop": chosen_backdrop, "pixel_veil": pixel_veil}
+		for key in ShaderWall.SETTINGS:
+			answer[key] = get(key)
+		return AndroidServices.BackdropAnswer.new(answer)
 
 	func library() -> AndroidServices.LibraryAnswer:
 		await _frames(1)

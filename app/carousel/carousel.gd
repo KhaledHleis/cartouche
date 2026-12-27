@@ -338,7 +338,7 @@ func _ready() -> void:
 	# Read at once, before the first frame: it is drawn on the backdrop chosen, whatever the library's size.
 	var stored := android.backdrop()
 	Diagnostics.trace("backdrop", "%s; the system's theme dark=%s, followed=%s" % [Backdrop.show(stored.backdrop,
-		stored.pixel_veil), Backdrop.system_dark.call(), DisplayServer.is_dark_mode_supported()])
+		stored.pixel_veil, ShaderWall.of(stored)), Backdrop.system_dark.call(), DisplayServer.is_dark_mode_supported()])
 	# Asked first, its art looked for as soon as it is sent: the plugin reads the library while the
 	# scene sets itself up.
 	android.art_changed.connect(_on_art_changed)

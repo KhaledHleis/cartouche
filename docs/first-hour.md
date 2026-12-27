@@ -23,7 +23,8 @@ its end, then fails, as there is no emulator. Everything after `--` is a
 | `--demo-games=200 --demo-shelf=ps2` | a library of that size, all on one console |
 | `--launch=rehearse` | A on a game plays the launch, then the carousel comes back |
 | `--coming-consoles` | the consoles shown greyed count as ready |
-| `--backdrop=dark` | another background |
+| `--backdrop=dark` | another theme |
+| `--wall-gradient=aurora` | a moving background |
 
 Godot's own `--resolution 1920x1080`, before `--`, gives the window another shape.
 

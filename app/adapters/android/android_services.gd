@@ -144,7 +144,10 @@ func _ready() -> void:
 	else:
 		_plugin.connect(&"art_changed", func(text: String) -> void: art_changed.emit(ArtChange.new(_object(text))))
 		(_plugin as DesktopPlugin).load_snapshot(Diagnostics.argument("snapshot"))
-		(_plugin as DesktopPlugin).start_with_backdrop(Diagnostics.argument("backdrop"), Diagnostics.argument("pixel-veil"))
+		var wall: Dictionary[StringName, String] = {}
+		for key in ShaderWall.SETTINGS:
+			wall[key] = Diagnostics.argument(key.replace("_", "-"))
+		(_plugin as DesktopPlugin).start_with_backdrop(Diagnostics.argument("backdrop"), Diagnostics.argument("pixel-veil"), wall)
 		(_plugin as DesktopPlugin).start_with_arrivals(Diagnostics.argument("new-games"))
 		(_plugin as DesktopPlugin).start_with_server_arrivals(Diagnostics.argument("new-server-games"))
 		(_plugin as DesktopPlugin).start_unreadable(Diagnostics.flag("library-unreadable"))
@@ -230,7 +233,7 @@ func curtain_allowed() -> bool:
 	return JSON.parse_string(_query(&"curtainAllowed", [], "false")) == true
 
 
-## The backdrop stored, at once: the first frame is drawn on it.
+## The backdrop stored and its wall, at once: the first frame is drawn on it.
 func backdrop() -> BackdropAnswer:
 	return BackdropAnswer.new(_object(_query(&"backdrop", [])))
 

@@ -26,7 +26,7 @@ Build and check commands, the rules of the code and what a pull request needs ar
 | add a plugin call, an art source, a file reader, a server call, a stored field | [extending-the-core.md](extending-the-core.md) |
 | change the engine itself, or move to a new Godot version | [changing-the-engine.md](changing-the-engine.md) |
 | add a setting | [adding-a-setting.md](adding-a-setting.md) |
-| add a background | [adding-a-background.md](adding-a-background.md) |
+| add a theme, or a background drawn by a shader | [adding-a-background.md](adding-a-background.md) |
 | add or change a screen or a gesture, on screens of every shape | [adding-a-screen.md](adding-a-screen.md) |
 | add or fix a text, or a language | [translating.md](translating.md) |
 | add a sound to a gesture | [sounds.md](sounds.md) |
@@ -74,8 +74,9 @@ Debug builds read arguments after `--` on a desktop (`$GODOT --path app -- --she
 | `--launch-slow=MS` | waits MS milliseconds before a game's file is checked to start |
 | `--screenscraper=quota` | ScreenScraper answers as `quota`, `wrong-key` or `wrong-account` says |
 | `--snapshot=DIR` | desktop only: shows a device's library, settings and labels copied into DIR |
-| `--backdrop=dark` | desktop only: starts on that background (`light`, `dark`, `light_grey`, `anthracite`, `device`) |
-| `--pixel-veil=off` | desktop only: starts with the background's pixel veil still |
+| `--backdrop=dark` | desktop only: starts on that theme, a key of `Backdrop.NAMES` (`light`, `midnight`, `device`…) |
+| `--wall-gradient=aurora` | desktop only: starts on that background, a key of `ShaderWall.GRADIENTS`; `--wall-pattern=`, `--wall-colour=`, `--wall-speed=` and `--wall-strength=` set its other settings |
+| `--pixel-veil=off` | desktop only: starts with the background still |
 | `--new-games=gba:2` | desktop only: those consoles get a folder, and their first re-read brings that many made-up games (`0`: the folder alone) |
 | `--new-server-games=ps2:2,wii` | desktop only: the made-up server's first two PS2 boxes are new (a dot on each, "+2" on the games' chip), and a console named alone is new on the server's consoles ("+1" on the consoles' chip) |
 | `--library-unreadable` | desktop only: starts as after a damaged library file, with no console and the message saying so |

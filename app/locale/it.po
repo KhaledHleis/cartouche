@@ -453,8 +453,8 @@ msgstr "Sfondo"
 msgid "Which background?"
 msgstr "Quale sfondo?"
 
-msgid "The background behind every screen. “Like the device” follows the light or dark theme of the system."
-msgstr "Lo sfondo dietro ogni schermata. «Come il dispositivo» segue il tema chiaro o scuro del sistema."
+msgid "The colours of every screen. “Like the device” follows the light or dark theme of the system."
+msgstr "I colori di ogni schermata. «Come il dispositivo» segue il tema chiaro o scuro del sistema."
 
 msgid "Light"
 msgstr "Chiaro"
@@ -474,8 +474,8 @@ msgstr "Come il dispositivo"
 msgid "Animated background"
 msgstr "Sfondo animato"
 
-msgid "A veil of pixels drifts behind the screens"
-msgstr "Un velo di pixel ondeggia dietro le schermate"
+msgid "The background moves behind the screens"
+msgstr "Lo sfondo si muove dietro le schermate"
 
 msgid "Coming soon: not fully supported yet"
 msgstr "In arrivo: non ancora del tutto supportata"
@@ -835,3 +835,135 @@ msgstr "le immagini restano dei loro proprietari"
 
 msgid "Juan Linietsky, Ariel Manzur and Godot contributors"
 msgstr "Juan Linietsky, Ariel Manzur e i collaboratori di Godot"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Which theme?"
+msgstr "Quale tema?"
+
+msgid "Midnight"
+msgstr "Mezzanotte"
+
+msgid "Pine"
+msgstr "Pino"
+
+msgid "Plum"
+msgstr "Prugna"
+
+msgid "Blossom"
+msgstr "Fiore di ciliegio"
+
+msgid "Mint"
+msgstr "Menta"
+
+msgid "Gradient"
+msgstr "Sfumatura"
+
+msgid "Pattern"
+msgstr "Motivo"
+
+msgid "Colours"
+msgstr "Colori"
+
+msgid "Speed"
+msgstr "Velocità"
+
+msgid "Pattern strength"
+msgstr "Intensità del motivo"
+
+msgid "The theme's"
+msgstr "Quello del tema"
+
+msgid "Light pools"
+msgstr "Pozze di luce"
+
+msgid "Marble"
+msgstr "Marmo"
+
+msgid "Sweep"
+msgstr "Fascio"
+
+msgid "Aurora"
+msgstr "Aurora"
+
+msgid "Waves"
+msgstr "Onde"
+
+msgid "Halo"
+msgstr "Alone"
+
+msgid "Soft blend"
+msgstr "Fusione morbida"
+
+msgid "Corners"
+msgstr "Angoli"
+
+msgid "No pattern"
+msgstr "Nessun motivo"
+
+msgid "Dots"
+msgstr "Punti"
+
+msgid "Grid"
+msgstr "Griglia"
+
+msgid "Triangles"
+msgstr "Triangoli"
+
+msgid "Chladni figures"
+msgstr "Figure di Chladni"
+
+msgid "Bubbles"
+msgstr "Bolle"
+
+msgid "Ribbons"
+msgstr "Nastri"
+
+msgid "Sparkles"
+msgstr "Scintille"
+
+msgid "Hexagons"
+msgstr "Esagoni"
+
+msgid "Ripples"
+msgstr "Increspature"
+
+msgid "The console's"
+msgstr "Quelli della console"
+
+msgid "Ember"
+msgstr "Brace"
+
+msgid "Deep sea"
+msgstr "Mare profondo"
+
+msgid "Forest"
+msgstr "Foresta"
+
+msgid "Violet"
+msgstr "Viola"
+
+msgid "Rose"
+msgstr "Rosa"
+
+msgid "Grey"
+msgstr "Grigio"
+
+msgid "Slow"
+msgstr "Lenta"
+
+msgid "Normal"
+msgstr "Normale"
+
+msgid "Fast"
+msgstr "Veloce"
+
+msgid "Faint"
+msgstr "Leggera"
+
+msgid "Medium"
+msgstr "Media"
+
+msgid "Strong"
+msgstr "Forte"

@@ -33,7 +33,7 @@ func test_a_hint_tapped_while_its_page_holds_its_presses_does_nothing() -> void:
 	await Fixtures.joypad(self, JOY_BUTTON_Y)
 	var menu: SettingsMenu = carousel.get_node("%Screens/Settings")
 	await Fixtures.wait(self, func() -> bool: return menu.state == SettingsMenu.State.OPEN)
-	for step in 4:
+	for step in 5:
 		await Fixtures.action(self, &"ui_down")
 	await Fixtures.joypad(self, JOY_BUTTON_A)
 	assert_bool(menu.held.pending()).is_true()

@@ -137,8 +137,8 @@ func load_snapshot(folder: String) -> void:
 
 ## Debug builds: starts on the backdrop named [param chosen] (a `backdrop` wire name, `--backdrop=dark`), the veil
 ## still when [param veil] is `off` (`--pixel-veil=off`); the stored ones when empty. A name that is no backdrop's is
-## traced and left aside.
-func start_with_backdrop(chosen: String, veil: String) -> void:
+## traced and left aside. [param wall] is a wall's settings by their key (`--wall-gradient=aurora`), read the same way.
+func start_with_backdrop(chosen: String, veil: String, wall: Dictionary[StringName, String]) -> void:
 	if StringName(chosen) in Backdrop.NAMES:
 		_settings["backdrop"] = chosen
 	elif chosen:
@@ -146,6 +146,12 @@ func start_with_backdrop(chosen: String, veil: String) -> void:
 			", ".join(PackedStringArray(Backdrop.NAMES.keys()))])
 	if veil:
 		_settings["pixel_veil"] = veil != "off"
+	for key in wall:
+		if StringName(wall[key]) in ShaderWall.SETTINGS[key]:
+			_settings[key] = wall[key]
+		elif wall[key]:
+			Diagnostics.trace("backdrop", "%s=%s refused, not one of %s" % [key, wall[key],
+				", ".join(PackedStringArray(ShaderWall.SETTINGS[key].keys()))])
 
 
 ## Debug builds: the stored library could not be read (`--library-unreadable`): the start finds no console, and is
@@ -496,7 +502,10 @@ func saveSetting(_id: int, key: String, value: String) -> String:
 
 
 func backdrop() -> String:
-	return JSON.stringify({"backdrop": _settings["backdrop"], "pixel_veil": _settings["pixel_veil"]})
+	var answer := {"backdrop": _settings["backdrop"], "pixel_veil": _settings["pixel_veil"]}
+	for key in ShaderWall.SETTINGS:
+		answer[key] = _settings[key]
+	return JSON.stringify(answer)
 
 
 func scanPlatform(_id: int, _platform_id: String) -> String:

@@ -453,8 +453,8 @@ msgstr "Fond"
 msgid "Which background?"
 msgstr "Quel fond ?"
 
-msgid "The background behind every screen. “Like the device” follows the light or dark theme of the system."
-msgstr "Le fond derrière chaque écran. « Comme l’appareil » suit le thème clair ou sombre du système."
+msgid "The colours of every screen. “Like the device” follows the light or dark theme of the system."
+msgstr "Les couleurs de chaque écran. « Comme l’appareil » suit le thème clair ou sombre du système."
 
 msgid "Light"
 msgstr "Clair"
@@ -474,8 +474,8 @@ msgstr "Comme l’appareil"
 msgid "Animated background"
 msgstr "Fond animé"
 
-msgid "A veil of pixels drifts behind the screens"
-msgstr "Un voile de pixels ondule derrière les écrans"
+msgid "The background moves behind the screens"
+msgstr "Le fond bouge derrière les écrans"
 
 msgid "Coming soon: not fully supported yet"
 msgstr "Bientôt : pas encore entièrement prise en charge"
@@ -835,3 +835,135 @@ msgstr "les images restent à leurs propriétaires"
 
 msgid "Juan Linietsky, Ariel Manzur and Godot contributors"
 msgstr "Juan Linietsky, Ariel Manzur et les contributeurs de Godot"
+
+msgid "Theme"
+msgstr "Thème"
+
+msgid "Which theme?"
+msgstr "Quel thème ?"
+
+msgid "Midnight"
+msgstr "Minuit"
+
+msgid "Pine"
+msgstr "Sapin"
+
+msgid "Plum"
+msgstr "Prune"
+
+msgid "Blossom"
+msgstr "Fleur de cerisier"
+
+msgid "Mint"
+msgstr "Menthe"
+
+msgid "Gradient"
+msgstr "Dégradé"
+
+msgid "Pattern"
+msgstr "Motif"
+
+msgid "Colours"
+msgstr "Couleurs"
+
+msgid "Speed"
+msgstr "Vitesse"
+
+msgid "Pattern strength"
+msgstr "Force du motif"
+
+msgid "The theme's"
+msgstr "Celui du thème"
+
+msgid "Light pools"
+msgstr "Halos de lumière"
+
+msgid "Marble"
+msgstr "Marbre"
+
+msgid "Sweep"
+msgstr "Balayage"
+
+msgid "Aurora"
+msgstr "Aurore"
+
+msgid "Waves"
+msgstr "Vagues"
+
+msgid "Halo"
+msgstr "Halo"
+
+msgid "Soft blend"
+msgstr "Fondu doux"
+
+msgid "Corners"
+msgstr "Coins"
+
+msgid "No pattern"
+msgstr "Aucun motif"
+
+msgid "Dots"
+msgstr "Points"
+
+msgid "Grid"
+msgstr "Grille"
+
+msgid "Triangles"
+msgstr "Triangles"
+
+msgid "Chladni figures"
+msgstr "Figures de Chladni"
+
+msgid "Bubbles"
+msgstr "Bulles"
+
+msgid "Ribbons"
+msgstr "Rubans"
+
+msgid "Sparkles"
+msgstr "Étincelles"
+
+msgid "Hexagons"
+msgstr "Hexagones"
+
+msgid "Ripples"
+msgstr "Ondulations"
+
+msgid "The console's"
+msgstr "Celles de la console"
+
+msgid "Ember"
+msgstr "Braise"
+
+msgid "Deep sea"
+msgstr "Grands fonds"
+
+msgid "Forest"
+msgstr "Forêt"
+
+msgid "Violet"
+msgstr "Violet"
+
+msgid "Rose"
+msgstr "Rose"
+
+msgid "Grey"
+msgstr "Gris"
+
+msgid "Slow"
+msgstr "Lente"
+
+msgid "Normal"
+msgstr "Normale"
+
+msgid "Fast"
+msgstr "Rapide"
+
+msgid "Faint"
+msgstr "Légère"
+
+msgid "Medium"
+msgstr "Moyenne"
+
+msgid "Strong"
+msgstr "Forte"

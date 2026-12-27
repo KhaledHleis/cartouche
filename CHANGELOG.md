@@ -5,6 +5,12 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+### Added
+
+- Moving backgrounds drawn by shaders: eight gradients and nine patterns over them, in the selected console's colours or
+  one of six palettes, at the speed and strength you like (Settings, Background).
+- Five more themes: Midnight, Pine, Plum, Blossom and Mint (Settings, Theme).
+
 ## [0.6.1] - 2026-12-08
 
 ### Fixed

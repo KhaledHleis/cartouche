@@ -148,7 +148,7 @@ entry names the type or file that holds it.
   (`ServerShelf` in the core, `BoxRow` and the screen `SHELF` in the app). R1 + up goes up to it, B or R1 + down
   comes back; L2 and R2 go to the boxes of the console before or after that the server holds games of.
 - **Settings**: the app's choices apart from the library: button style, edge smoothing, preferred region, games
-  floating, games in a line, sound level, language, backdrop, pixel veil, download notifications and what follows a
+  floating, games in a line, sound level, language, backdrop, pixel veil, shader wall, download notifications and what follows a
   download (waits on the shelf or goes in) (`Settings`).
 - **Setup**: what the user chose for a platform: folder, player, disc grouping, sub-folders (`PlatformSetup`).
 - **Shape**: the dimensions in millimetres a model is built from, and the rules they keep (`ModelShape`).

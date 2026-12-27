@@ -453,8 +453,8 @@ msgstr "Hintergrund"
 msgid "Which background?"
 msgstr "Welcher Hintergrund?"
 
-msgid "The background behind every screen. “Like the device” follows the light or dark theme of the system."
-msgstr "Der Hintergrund hinter jedem Bildschirm. „Wie das Gerät“ folgt dem hellen oder dunklen Design des Systems."
+msgid "The colours of every screen. “Like the device” follows the light or dark theme of the system."
+msgstr "Die Farben jedes Bildschirms. „Wie das Gerät“ folgt dem hellen oder dunklen Design des Systems."
 
 msgid "Light"
 msgstr "Hell"
@@ -474,8 +474,8 @@ msgstr "Wie das Gerät"
 msgid "Animated background"
 msgstr "Animierter Hintergrund"
 
-msgid "A veil of pixels drifts behind the screens"
-msgstr "Ein Pixelschleier wogt hinter den Bildschirmen"
+msgid "The background moves behind the screens"
+msgstr "Der Hintergrund bewegt sich hinter den Bildschirmen"
 
 msgid "Coming soon: not fully supported yet"
 msgstr "Bald da: noch nicht vollständig unterstützt"
@@ -835,3 +835,135 @@ msgstr "Bilder bleiben Eigentum ihrer Inhaber"
 
 msgid "Juan Linietsky, Ariel Manzur and Godot contributors"
 msgstr "Juan Linietsky, Ariel Manzur und die Godot-Mitwirkenden"
+
+msgid "Theme"
+msgstr "Design"
+
+msgid "Which theme?"
+msgstr "Welches Design?"
+
+msgid "Midnight"
+msgstr "Mitternacht"
+
+msgid "Pine"
+msgstr "Kiefer"
+
+msgid "Plum"
+msgstr "Pflaume"
+
+msgid "Blossom"
+msgstr "Kirschblüte"
+
+msgid "Mint"
+msgstr "Minze"
+
+msgid "Gradient"
+msgstr "Verlauf"
+
+msgid "Pattern"
+msgstr "Muster"
+
+msgid "Colours"
+msgstr "Farben"
+
+msgid "Speed"
+msgstr "Tempo"
+
+msgid "Pattern strength"
+msgstr "Musterstärke"
+
+msgid "The theme's"
+msgstr "Wie das Design"
+
+msgid "Light pools"
+msgstr "Lichtflecken"
+
+msgid "Marble"
+msgstr "Marmor"
+
+msgid "Sweep"
+msgstr "Lichtkegel"
+
+msgid "Aurora"
+msgstr "Polarlicht"
+
+msgid "Waves"
+msgstr "Wellen"
+
+msgid "Halo"
+msgstr "Lichthof"
+
+msgid "Soft blend"
+msgstr "Sanfter Übergang"
+
+msgid "Corners"
+msgstr "Ecken"
+
+msgid "No pattern"
+msgstr "Kein Muster"
+
+msgid "Dots"
+msgstr "Punkte"
+
+msgid "Grid"
+msgstr "Raster"
+
+msgid "Triangles"
+msgstr "Dreiecke"
+
+msgid "Chladni figures"
+msgstr "Chladni-Figuren"
+
+msgid "Bubbles"
+msgstr "Blasen"
+
+msgid "Ribbons"
+msgstr "Bänder"
+
+msgid "Sparkles"
+msgstr "Funkeln"
+
+msgid "Hexagons"
+msgstr "Sechsecke"
+
+msgid "Ripples"
+msgstr "Wasserringe"
+
+msgid "The console's"
+msgstr "Wie die Konsole"
+
+msgid "Ember"
+msgstr "Glut"
+
+msgid "Deep sea"
+msgstr "Tiefsee"
+
+msgid "Forest"
+msgstr "Wald"
+
+msgid "Violet"
+msgstr "Violett"
+
+msgid "Rose"
+msgstr "Rosé"
+
+msgid "Grey"
+msgstr "Grau"
+
+msgid "Slow"
+msgstr "Langsam"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Fast"
+msgstr "Schnell"
+
+msgid "Faint"
+msgstr "Schwach"
+
+msgid "Medium"
+msgstr "Mittel"
+
+msgid "Strong"
+msgstr "Stark"

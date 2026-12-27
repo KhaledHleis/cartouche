@@ -32,7 +32,7 @@ use it, contribute to it, or fork it and make it yours.
   from one device to another.
 - **Speaks your language.** English, Français, Deutsch, Español, Italiano, Português (Portugal), Português (Brasil)
   and 日本語. It follows your device's language, English otherwise; **Language** in the settings picks another.
-- **Light on your device.** Left alone, the app stops drawing everything but the background's moving veil, which
+- **Light on your device.** Left alone, the app stops drawing everything but the moving background, which
   the settings switch off. The games row costs the same with thousands of games as with a few.
 
 ## Consoles

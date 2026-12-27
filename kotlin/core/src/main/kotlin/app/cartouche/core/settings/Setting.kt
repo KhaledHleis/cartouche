@@ -113,6 +113,11 @@ public class Setting private constructor(
         public val GAMES_IN_LINE: Setting = setting("games_in_line", switch, Settings::gamesInLine) { copy(gamesInLine = it) }
         public val NOTIFICATIONS: Setting = setting("notifications", switch, Settings::notifications) { copy(notifications = it) }
         public val AFTER_DOWNLOAD: Setting = setting("after_download", choice(), Settings::afterDownload) { copy(afterDownload = it) }
+        public val WALL_GRADIENT: Setting = setting("wall_gradient", choice(), Settings::wallGradient) { copy(wallGradient = it) }
+        public val WALL_PATTERN: Setting = setting("wall_pattern", choice(), Settings::wallPattern) { copy(wallPattern = it) }
+        public val WALL_COLOUR: Setting = setting("wall_colour", choice(), Settings::wallColour) { copy(wallColour = it) }
+        public val WALL_SPEED: Setting = setting("wall_speed", choice(), Settings::wallSpeed) { copy(wallSpeed = it) }
+        public val WALL_STRENGTH: Setting = setting("wall_strength", choice(), Settings::wallStrength) { copy(wallStrength = it) }
 
         /** Every setting, each field of [Settings] once. */
         public val all: List<Setting> =
@@ -128,6 +133,11 @@ public class Setting private constructor(
                 GAMES_IN_LINE,
                 NOTIFICATIONS,
                 AFTER_DOWNLOAD,
+                WALL_GRADIENT,
+                WALL_PATTERN,
+                WALL_COLOUR,
+                WALL_SPEED,
+                WALL_STRENGTH,
             )
 
         /** [settings] with the setting named [key] set to the value [written] as text, when there is one and it takes it. */

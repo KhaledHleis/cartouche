@@ -6,7 +6,7 @@ extends Control
 ## permission when Android does not allow it yet; while no console has games, "No console" and the
 ## form adding one and its arrival on the carousel, or the way up to the server's consoles. Later, the settings (Y):
 ## the button style, the edges' smoothing,
-## the backdrop and its veil, the region labels' images prefer, the RomM server paired and the credits; the form
+## the theme, the background and its motion, the region labels' images prefer, the RomM server paired and the credits; the form
 ## adding one more console (the "+" above the consoles), or one of the server's consoles (A on it, above the ring); the
 ## same form editing the console the ring shows (X), which it saves or removes; the RomM server's page, from a chip
 ## while no server is paired. One screen shows at a time, with the focus on it. Closes once the carousel can be used.
@@ -68,6 +68,8 @@ var _stored: AndroidServices.SettingsAnswer
 var _held := HeldSave.new(func() -> int: return clock.call())
 ## Counts the sounds' level saves: only the last one's refusal puts the level back, the others' are past.
 var _level_saves := 0
+## The same of the saves of the wall's settings.
+var _wall_saves := 0
 ## The page in front, the last one opened.
 var _page: Page
 
@@ -75,6 +77,7 @@ var _page: Page
 @onready var _button_style: ButtonStyleScreen = %ButtonStyle
 @onready var _edge_smoothing: EdgeSmoothingScreen = %EdgeSmoothing
 @onready var _backdrop: BackdropScreen = %Backdrop
+@onready var _wall: WallScreen = %Wall
 @onready var _permission: CurtainPermission = %Permission
 @onready var _no_console: NoConsole = %NoConsole
 @onready var _add_console: AddConsole = %AddConsole
@@ -90,6 +93,7 @@ var _page: Page
 func _ready() -> void:
 	_settings.held = _held
 	_settings.sound_level_changed.connect(_change_sound_level)
+	_wall.changed.connect(_change_wall)
 	_add_console.leaving.connect(func() -> void:
 		if not _add_console.is_editing():
 			form_leaving.emit())
@@ -292,7 +296,7 @@ func _smooth(smoothing: StringName) -> void:
 	get_tree().call_group(&"edge_smoothing", &"smoothing_changed")
 
 
-## The backdrops' cards: each one chosen shows at once on every screen and is kept, the cards staying on screen, the
+## The themes' cards: each one chosen shows at once on every screen and is kept, the cards staying on screen, the
 ## focus on it, to compare; one the plugin does not keep shows no more. B goes back.
 func _choose_backdrop() -> void:
 	var choice: StringName = await _present(_backdrop)
@@ -308,6 +312,21 @@ func _choose_backdrop() -> void:
 		if _held.pending():
 			return
 		choice = await _backdrop.done
+
+
+## The wall with its setting [param key] at [param value], shown at once on every screen and kept; refused, back to the
+## wall kept, unless changed since.
+func _change_wall(key: StringName, value: StringName) -> void:
+	Diagnostics.trace("backdrop", "%s=%s: %s" % [key, value,
+		Backdrop.show(Backdrop.choice, Backdrop.veil, Backdrop.wall.with(key, value))])
+	_wall_saves += 1
+	var asked := _wall_saves
+	if await _save(key, value):
+		_stored.set(key, value)
+	elif asked == _wall_saves:
+		Diagnostics.trace("backdrop", Backdrop.show(Backdrop.choice, Backdrop.veil, ShaderWall.of(_stored)))
+		_wall.refresh()
+		_settings.show_choices(_stored.preferred_region, _stored.language, _stored.after_download)
 
 
 ## The region labels' images prefer, saved once another is chosen, and shown once saved: the plugin
@@ -376,6 +395,8 @@ func _settings_menu() -> void:
 				await _choose_edge_smoothing()
 			&"backdrop":
 				await _choose_backdrop()
+			&"wall":
+				await _present(_wall)
 			&"region":
 				await _choose_preferred_region()
 			&"language":
@@ -429,7 +450,7 @@ func _change_sound_level(steps: int) -> void:
 
 
 ## Turns the settings' switch [param switch] (a setting's key) over from what is stored: slid there at once, saved,
-## then kept once saved, the pixel veil shown and the games row showing so; slid back to what is stored when not.
+## then kept once saved, the backdrop moving and the games row showing so; slid back to what is stored when not.
 ## The answer is applied whenever it comes, the settings closed meanwhile or not.
 func _turn_switch(switch: StringName) -> void:
 	var target := not _switched(switch)
