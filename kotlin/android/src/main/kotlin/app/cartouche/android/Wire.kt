@@ -6,6 +6,7 @@ import app.cartouche.android.art.LabelFailure
 import app.cartouche.android.launch.LaunchFailure
 import app.cartouche.android.library.LibraryFailure
 import app.cartouche.android.storage.StorageFailure
+import app.cartouche.core.library.AppError
 import app.cartouche.core.library.PlacementError
 import app.cartouche.core.library.VariantError
 import app.cartouche.core.platforms.LaunchError
@@ -220,6 +221,14 @@ internal enum class Code {
     @SerialName("unexpected")
     UNEXPECTED,
 
+    /** A shortcut's arguments cannot be read, or open another app. */
+    @SerialName("bad_arguments")
+    BAD_ARGUMENTS,
+
+    /** A shortcut without a name. */
+    @SerialName("no_name")
+    NO_NAME,
+
     /** A game server's address typed wrong. */
     @SerialName("bad_address")
     BAD_ADDRESS,
@@ -310,6 +319,16 @@ internal val LibraryFailure.failed: Failed
                         is VariantError.Unknown -> Code.UNKNOWN_VARIANT
                         is VariantError.NotInLibrary -> Code.NOT_IN_LIBRARY
                         is VariantError.Coming -> Code.COMING_CONSOLE
+                    },
+                    message,
+                )
+            is LibraryFailure.Apps ->
+                Failed(
+                    when (error) {
+                        AppError.NoConsole -> Code.NOT_IN_LIBRARY
+                        AppError.NoName -> Code.NO_NAME
+                        is AppError.BadArguments -> Code.BAD_ARGUMENTS
+                        is AppError.Unknown -> Code.UNKNOWN_GAME
                     },
                     message,
                 )

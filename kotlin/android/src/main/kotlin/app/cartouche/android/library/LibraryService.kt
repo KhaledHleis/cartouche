@@ -14,6 +14,8 @@ import app.cartouche.android.trace
 import app.cartouche.core.ContentUri
 import app.cartouche.core.files.FileFacts
 import app.cartouche.core.files.FileReading
+import app.cartouche.core.library.AppEntry
+import app.cartouche.core.library.AppError
 import app.cartouche.core.library.Arrivals
 import app.cartouche.core.library.ArrivalsFormat
 import app.cartouche.core.library.Coming
@@ -70,6 +72,8 @@ internal sealed interface LibraryFailure {
 
     data class Storage(val failure: StorageFailure) : LibraryFailure
 
+    data class Apps(val error: AppError) : LibraryFailure
+
     data class TooManyEntries(val walk: WalkFailure.TooManyEntries) : LibraryFailure
 
     val message: String
@@ -91,6 +95,7 @@ internal sealed interface LibraryFailure {
                         is VariantError.Coming -> "${error.id} of ${error.platform.value} is not fully supported yet"
                     }
                 is Storage -> failure.message
+                is Apps -> error.message
                 is TooManyEntries -> {
                     fun name(folder: Option<FolderPath>) = folder.fold({ "the folder itself" }) { it.value }
                     "More than ${walk.limit} files and folders, ${walk.entries} of them in ${name(walk.largest)}; the scan stopped in " +
@@ -109,7 +114,22 @@ internal data class ScanReport(
     val ignored: Int,
     val skippedFolders: Int,
     val milliseconds: Long,
-)
+) {
+    companion object {
+        /** The console [platform] as [library] has it, without a scan: the Android console's entries have no file. */
+        fun of(library: Library, platform: PlatformId): ScanReport = ScanReport(
+            files = 0,
+            games =
+                library.games.count {
+                    it.platform == platform
+                },
+            identified = 0,
+            ignored = 0,
+            skippedFolders = 0,
+            milliseconds = 0,
+        )
+    }
+}
 
 /** What a re-read the user did not ask for left: the library when it changed, and the games not seen yet. */
 internal data class Reread(val library: Option<Library>, val arrivals: Arrivals)
@@ -281,6 +301,7 @@ internal class LibraryService(
      * its games with what the scan finds.
      */
     fun scan(platform: Platform, titles: TitleIndex, dataFolders: DataFolders): Either<LibraryFailure, Pair<Library, ScanReport>> = either {
+        if (platform.id == AppEntry.PLATFORM) return@either library() to ScanReport.of(library(), platform.id)
         val (scan, report) = found(platform, library().setup(platform.id), titles, dataFolders) { factsOf(platform.id, it) }.bind()
         // The marks of games gone go with them: back in their folder, they are no new games.
         save(library().withScan(platform.id, scan)).bind().also { keepMarks(marks.get().within(it)) } to report
@@ -294,6 +315,8 @@ internal class LibraryService(
      * dropping its games would drop what the user chose for them.
      */
     fun reread(platform: Platform, titles: TitleIndex, dataFolders: DataFolders): Either<LibraryFailure, Reread> = either {
+        // The user chooses its entries: there is no folder to read again.
+        if (platform.id == AppEntry.PLATFORM) return@either Reread(None, arrivals())
         val started = TimeSource.Monotonic.markNow()
         val before = library()
         val (scan, report) = found(platform, before.setup(platform.id), titles, dataFolders) { factsOf(platform.id, it) }.bind()
@@ -330,8 +353,11 @@ internal class LibraryService(
         setup: PlatformSetup,
         titles: TitleIndex,
         dataFolders: DataFolders,
-    ): Either<LibraryFailure, ScanReport> =
+    ): Either<LibraryFailure, ScanReport> = if (platform.id == AppEntry.PLATFORM) {
+        ScanReport.of(library(), platform.id).right()
+    } else {
         found(platform, setup, titles, dataFolders) { facts.load(platform.id).mapValues { it.value.facts } }.map { it.second }
+    }
 
     private fun found(
         platform: Platform,
@@ -428,6 +454,11 @@ internal class LibraryService(
     /** Records [disc] as the one game [id] starts from next; nothing is written when it already does. */
     fun recordLaunch(id: GameId, disc: Int): Either<LibraryFailure, Library> =
         library().withLastDisc(id, disc).let { if (it == library()) it.right() else save(it) }
+
+    /** Changes the Android console's entries; the marks and the selection of an entry gone go with it. */
+    fun changeApps(change: Library.() -> Either<AppError, Library>): Either<LibraryFailure, Library> = either {
+        save(library().change().mapLeft(LibraryFailure::Apps).bind()).bind().also { keepMarks(marks.get().within(it)) }
+    }
 
     /** Records which image game [id]'s label shows. */
     fun chooseLabel(id: GameId, label: LabelChoice): Either<LibraryFailure, Library> = either {

@@ -43,6 +43,10 @@ internal class LabelChoices(private val library: LibraryService, private val sto
     fun keepOwn(game: Game, image: ByteArray): Either<LabelFailure, StoredArt> =
         keeping(game, LabelChoice.Own) { store.save(game.id, image) }
 
+    /** Shows [image], the icon of the app [game] stands for, on its label again, as [choose] does. */
+    fun restore(game: Game, image: ByteArray): Either<LabelFailure, StoredArt> =
+        keeping(game, LabelChoice.Automatic) { store.save(game.id, image) }
+
     /** Records [choice], then stores its image with [storing]; gives the choice up when the image cannot be stored. */
     private fun keeping(
         game: Game,

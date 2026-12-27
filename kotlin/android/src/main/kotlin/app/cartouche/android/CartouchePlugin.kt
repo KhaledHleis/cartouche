@@ -9,7 +9,9 @@ import android.net.Uri
 import android.os.Build
 import android.provider.DocumentsContract
 import android.provider.Settings
+import app.cartouche.android.apps.AppsConsole
 import app.cartouche.android.apps.InstalledApps
+import app.cartouche.android.apps.LauncherApps
 import app.cartouche.android.art.ArtService
 import app.cartouche.android.art.ArtStore
 import app.cartouche.android.art.Credentials
@@ -38,6 +40,7 @@ import app.cartouche.android.storage.sameTree
 import app.cartouche.core.ContentUri
 import app.cartouche.core.PackageName
 import app.cartouche.core.art.LabelFraming
+import app.cartouche.core.launch.RunningInstance
 import app.cartouche.core.launch.StartDeadline
 import app.cartouche.core.library.Coming
 import app.cartouche.core.library.DataFolders
@@ -54,6 +57,7 @@ import app.cartouche.core.platforms.CatalogError
 import app.cartouche.core.platforms.CurtainTimes
 import app.cartouche.core.platforms.DefinitionSource
 import app.cartouche.core.platforms.Launch
+import app.cartouche.core.platforms.LaunchError
 import app.cartouche.core.platforms.Platform
 import app.cartouche.core.platforms.PlatformId
 import app.cartouche.core.platforms.Player
@@ -144,6 +148,12 @@ public class CartouchePlugin internal constructor(godot: Godot, private val thre
             ) { signal, payload -> emitSignal(signal, payload) }.also { if (!resumed) it.stop() }
         }
     private val art by artService
+
+    private val launcherApps by lazy {
+        LauncherApps(context.packageManager, context.packageName, File(context.cacheDir, "app-icons"))
+    }
+
+    private val apps: AppsConsole get() = AppsConsole(library, art.store, launcherApps)
 
     // Told on the render thread, after Godot has registered this plugin's signals there: at a cold start, the battery's
     // first broadcast can come before.
@@ -759,8 +769,10 @@ public class CartouchePlugin internal constructor(godot: Godot, private val thre
      * each told by `label_variant_downloaded` with its `path` or its `failure`.
      */
     @UsedByGodot
-    public fun labelVariants(requestId: Int, gameId: String): Unit =
-        onLibrary(requestId) { payload(art.labelVariants(game(GameId(gameId)))) }
+    public fun labelVariants(requestId: Int, gameId: String): Unit = onLibrary(requestId) {
+        val game = game(GameId(gameId))
+        payload(game.app.fold({ art.labelVariants(game) }, apps::pictures))
+    }
 
     /**
      * Shows the image of [region] at [source] (as [labelVariants] names them, downloaded) on [gameId]'s label from
@@ -768,8 +780,61 @@ public class CartouchePlugin internal constructor(godot: Godot, private val thre
      */
     @UsedByGodot
     public fun chooseLabel(requestId: Int, gameId: String, region: String, source: String): Unit = onLibrary(requestId) {
-        payload(art.chooseLabel(game(GameId(gameId)), region, source).bind())
+        val game = game(GameId(gameId))
+        payload(game.app.fold({ art.chooseLabel(game, region, source) }) { apps.restoreIcon(game, it) }.bind())
     }
+
+    /** Answers with [Sent.AppsAnswer], what the Android console can hold. */
+    @UsedByGodot
+    public fun installedApps(requestId: Int) {
+        // Read before the library's turn, which drawing the icons a first time would hold up.
+        scope.launch {
+            val read =
+                Either.catch {
+                    val installed = launcherApps.all()
+                    installed to
+                        installed.flatMap { app -> launcherApps.listed(app.component).map { app.component to it.path }.toList() }.toMap()
+                }
+            onLibrary(requestId) {
+                val (installed, icons) = read.mapLeft(::unexpected).bind()
+                payload(apps.offered(installed, icons))
+            }
+        }
+    }
+
+    /**
+     * The apps [components] ([Sent.InstalledApp]) are those of the Android console from now on, its shortcuts staying;
+     * answers with [Sent.LibraryAnswer] and the console's labels.
+     */
+    @UsedByGodot
+    public fun chooseApps(requestId: Int, components: Array<String>): Unit = onLibrary(requestId) {
+        apps.choose(components.toList()).bind()
+        appsChanged()
+    }
+
+    /**
+     * Adds the shortcut `{"game_id"?, "name", "component", "arguments"}` to the Android console, or changes the one
+     * `game_id` names; answers as [chooseApps]. Fails with `no_name`, or `bad_arguments` telling what is wrong.
+     */
+    @UsedByGodot
+    public fun saveShortcut(requestId: Int, shortcut: Dictionary): Unit = onLibrary(requestId) {
+        fun part(key: String) = shortcut.text(key).getOrElse { raise(invalid("the shortcut needs its $key")) }
+        apps.shortcut(shortcut.text("game_id").map(::GameId), part("name"), part("component"), part("arguments")).bind()
+        appsChanged()
+    }
+
+    /** Removes the app or shortcut [gameId] from the Android console, not from the device; answers as [chooseApps]. */
+    @UsedByGodot
+    public fun removeApp(requestId: Int, gameId: String): Unit = onLibrary(requestId) {
+        apps.remove(GameId(gameId)).bind()
+        appsChanged()
+    }
+
+    /** The labels of the entries gone are deleted once the answer is made ([ArtService.lookForArt]). */
+    private fun appsChanged(): Payload =
+        payload(Sent.LibraryAnswer(sentLibrary(library), apps.labels(), arrivals = Some(library.arrivals().sent()))).also {
+            art.lookForArt()
+        }
 
     /** A blank [name] restores the title; answers with [Sent.Renamed]. */
     @UsedByGodot
@@ -809,6 +874,10 @@ public class CartouchePlugin internal constructor(godot: Godot, private val thre
     @UsedByGodot
     public fun checkLaunch(requestId: Int, request: Dictionary): Unit = onLibrary(requestId) {
         val (choice, launch) = libraryLaunch(request)
+        if (choice.game.app.isSome()) {
+            launcher.checkApp(launch).mapLeft { it.failed }.bind()
+            return@onLibrary payload(Sent.LaunchCheck())
+        }
         launcher.checkGame(launch, choice.file.uri).mapLeft { it.failed }.bind()
         // The game is chosen: its save is made ready while the launch plays.
         saveTargetOf(choice, launch).onSome(serverBridge.saves::prepare)
@@ -831,18 +900,23 @@ public class CartouchePlugin internal constructor(godot: Godot, private val thre
             trace("launch") { "${choice.file.name.value} in ${emulator.fold({ "the app Android picks" }) { it.value }}" }
             delay(debug.launchSlow)
             val inTime = { deadline.allows(asked.elapsedNow()) }
-            val intent = launcher.prepareGame(launch, choice.file.uri, inTime).mapLeft { it.failed }.bind()
+            val isApp = choice.game.app.isSome()
+            val prepared = if (isApp) launcher.checkApp(launch) else launcher.prepareGame(launch, choice.file.uri, inTime)
+            val intent = prepared.mapLeft { it.failed }.bind()
             val save = saveTargetOf(choice, launch)
             save.onSome { serverBridge.saves.beforeLaunch(it, SAVE_WAIT) }
             val beside =
                 emulator
-                    .filter { serverBridge.saves.emulatorOf(launch.spec).isSome(SaveAccess::writesBesideGame) }
+                    .filter { !isApp && serverBridge.saves.emulatorOf(launch.spec).isSome(SaveAccess::writesBesideGame) }
                     .map { SavesBeside(it, choice.file.uri) }
             onMain {
                 // The user left Cartouche meanwhile (Home): the game would start behind their back.
                 if (resumed) {
                     deadline.startInTime(asked) {
-                        curtain.over(reference.curtainTimes.timeFor(emulator)) { launcher.startGame(act, intent, beside) }
+                        // An app opens on its own screens: nothing to hide.
+                        curtain.over(
+                            if (isApp) Duration.ZERO else reference.curtainTimes.timeFor(emulator),
+                        ) { launcher.startGame(act, intent, beside) }
                     }
                 } else {
                     LaunchFailure.TooLate.left()
@@ -924,6 +998,10 @@ public class CartouchePlugin internal constructor(godot: Godot, private val thre
     private suspend fun Raise<Failed>.libraryLaunch(request: Dictionary): Pair<LaunchChoice, Launch> {
         val id = request.text("game_id").map(::GameId).getOrElse { raise(invalid("the request needs a game_id")) }
         val choice = inLibrary { launchChoice(id, request.integer("disc")) }
+        choice.game.app.onSome { app ->
+            val spec = app.launch().mapLeft { LaunchFailure.Rejected(LaunchError.InvalidTemplate(it)).failed }.bind()
+            return choice to Launch(spec, RunningInstance.KEEP)
+        }
         val platform = platform(choice.game.platform)
         val player =
             choice.setup.playerFor(platform, choice.file.name, ::isAvailable).getOrElse {
@@ -981,8 +1059,11 @@ public class CartouchePlugin internal constructor(godot: Godot, private val thre
     }
 
     /** The save of the game chosen, when it is synced with the paired server. */
-    private fun saveTargetOf(choice: LaunchChoice, launch: Launch): Option<SaveTarget> =
+    private fun saveTargetOf(choice: LaunchChoice, launch: Launch): Option<SaveTarget> = if (choice.game.app.isSome()) {
+        None
+    } else {
         serverBridge.saves.target(choice.game.platform, choice.file.name, choice.file.uri, choice.file.sizeBytes, launch.spec)
+    }
 
     /** The choices sent for a platform, as [Sent.PlatformSetup] names them. */
     private fun Raise<Failed>.setupOf(setup: Dictionary): PlatformSetup {

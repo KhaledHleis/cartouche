@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ConsoleManifest" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://carousel/consoles/console_manifest.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+platform = "android"
+version = &"apps"
+is_default = true
+name = "Android"
+model_name = "Apps"
+scene = "res://carousel/consoles/android/android.tscn"
+launch = "res://carousel/consoles/android/launch.json"
+triangle_budget = 9000
+ring_size = Vector2(1.5, 0.0)

@@ -835,3 +835,68 @@ msgstr "les images restent à leurs propriétaires"
 
 msgid "Juan Linietsky, Ariel Manzur and Godot contributors"
 msgstr "Juan Linietsky, Ariel Manzur et les contributeurs de Godot"
+
+msgid "Android apps"
+msgstr "Applications Android"
+
+msgid "Reading the apps…"
+msgstr "Lecture des applications…"
+
+msgid "The apps could not be read."
+msgstr "Les applications n’ont pas pu être lues."
+
+msgid "Not installed"
+msgstr "Non installée"
+
+msgid "Take off"
+msgstr "Retirer"
+
+msgid "Put on"
+msgstr "Ajouter"
+
+msgid "New shortcut"
+msgstr "Nouveau raccourci"
+
+msgid "Change the shortcut"
+msgstr "Modifier le raccourci"
+
+msgid "Its name on the console"
+msgstr "Son nom sur la console"
+
+msgid "An address to open, or options as am start takes them: -d address, -a action, --es name text"
+msgstr "Une adresse à ouvrir, ou des options comme pour am start : -d adresse, -a action, --es nom texte"
+
+msgid "These arguments are not written right: {detail}"
+msgstr "Ces arguments sont mal écrits : {detail}"
+
+msgid "Paste"
+msgstr "Coller"
+
+msgid "Remove the console"
+msgstr "Retirer la console"
+
+msgid "App icon"
+msgstr "Icône de l’application"
+
+msgid "No apps yet"
+msgstr "Pas encore d’applications"
+
+msgid "Go back and edit the console to choose them"
+msgstr "Revenez en arrière et modifiez la console pour les choisir"
+
+msgid "This app is no longer installed."
+msgstr "Cette application n’est plus installée."
+
+msgid "The app could not be opened."
+msgstr "L’application n’a pas pu être ouverte."
+
+msgid "Its apps and shortcuts will be removed from Cartouche. The apps stay installed."
+msgstr "Ses applications et ses raccourcis seront retirés de Cartouche. Les applications restent installées."
+
+msgid "You choose its apps next."
+msgstr "Vous choisirez ses applications ensuite."
+
+msgid "{count} app on the console"
+msgid_plural "{count} apps on the console"
+msgstr[0] "{count} application sur la console"
+msgstr[1] "{count} applications sur la console"

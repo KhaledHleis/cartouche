@@ -89,6 +89,10 @@ public enum class ArtSource(public val label: String) {
 
     @SerialName("psxdatacenter")
     PSXDATACENTER("psxdatacenter"),
+
+    /** The icon of an app of the Android console, from the app itself. */
+    @SerialName("app")
+    APP("Android"),
 }
 
 /** Which image a game's label shows. */
@@ -149,6 +153,10 @@ public data class Game(
     @OptIn(ExperimentalSerializationApi::class)
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     public val shell: Shell = Shell.UNKNOWN,
+    /** What it opens on the Android console; none for a game, and left out of the stored library then. */
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    public val app: Option<AppEntry> = None,
 ) {
     /** Whether the reference list knows the game: as an exact disc, or by the serials of its release. */
     public val identified: Boolean get() = redumpName.isSome() || serials.isNotEmpty()

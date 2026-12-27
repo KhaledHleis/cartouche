@@ -7,6 +7,7 @@ extends VBoxContainer
 ## keys are made when it is first needed ([method build]): some 15 ms on a handheld, not to be paid
 ## at every start. Built for an address, it has a row of the shortcuts an address is made of above its keys, and the
 ## focus goes round from a row's ends and from the top and bottom rows, a held direction repeating as on the shelves.
+## Built for an app's arguments, its shortcuts are theirs, and a row of the signs they are written with comes under them.
 
 ## [param text] typed: a letter, a digit, a sign, a space or a shortcut.
 signal typed(text: String)
@@ -15,6 +16,8 @@ signal submitted
 
 const _ROWS: Array[String] = ["1234567890", "azertyuiop", "qsdfghjklm", "wxcvbn'-.:", "éèàçù&!?/,"]
 const _SHORTCUTS: Array[String] = ["https://", "http://", ".com", ".fr", ".net", ".lan", ":8080"]
+const _ARGUMENTS: Array[String] = ["-a ", "-d ", "--es ", "--ei ", "--ez ", "https://", "true", "false"]
+const _ARGUMENT_SIGNS := "=_\"%@#+*{}"
 const _MOVES: Array[StringName] = [&"ui_left", &"ui_right", &"ui_up", &"ui_down"]
 
 ## Whether the next letter is a capital.
@@ -42,17 +45,17 @@ func _notification(what: int) -> void:
 		_let_go()
 
 
-## Makes the keys, once, with the shortcuts' row for an [param address].
-func build(address := false) -> void:
+## Makes the keys, once, with the shortcuts' row for an [param address], or for an app's [param arguments].
+func build(address := false, arguments := false) -> void:
 	if not _letters.is_empty():
 		return
-	_address = address
+	_address = address or arguments
 	add_theme_constant_override(&"separation", 10)
-	if address:
+	if _address:
 		var shortcuts := _row()
-		for shortcut in _SHORTCUTS:
-			shortcuts.add_child(_key(shortcut, typed.emit.bind(shortcut)))
-	for row in _ROWS:
+		for shortcut in _ARGUMENTS if arguments else _SHORTCUTS:
+			shortcuts.add_child(_key(shortcut.strip_edges(), typed.emit.bind(shortcut)))
+	for row in ([_ARGUMENT_SIGNS] if arguments else [] as Array[String]) + _ROWS:
 		var keys := _row()
 		for character in row:
 			var key := _key(character, _type.bind(character))
@@ -147,7 +150,7 @@ func _move(way: Vector2i, repeated: bool) -> void:
 ## Types [param character] as the keyboard's case has it.
 func _type(character: String) -> void:
 	typed.emit(character.to_upper() if capital else character)
-	capital = character == " "
+	capital = character == " " and not _address
 
 
 func _show_case() -> void:

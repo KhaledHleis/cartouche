@@ -43,19 +43,20 @@ public object DemoLibrary {
     private const val UNUSABLE = -1
 
     /**
-     * [games] games spread in turn over [platforms] (none without platforms); the same arguments always give the same
-     * library.
+     * [games] games spread in turn over [platforms] but the Android console, whose entries are no files (none
+     * without platforms); the same arguments always give the same library.
      */
-    public fun of(games: Int, platforms: List<PlatformId>): Library = platforms.toNonEmptyListOrNone().fold({ Library() }) { cycle ->
-        Library(games = (0 until games).flatMap { game(it, cycle[it % cycle.size]).toList() })
-    }
+    public fun of(games: Int, platforms: List<PlatformId>): Library =
+        (platforms - AppEntry.PLATFORM).toNonEmptyListOrNone().fold({ Library() }) { cycle ->
+            Library(games = (0 until games).flatMap { game(it, cycle[it % cycle.size]).toList() })
+        }
 
     /**
      * A made-up game server holding [SERVER_GAMES] games of each of [platforms]: titles of the same kind, none of them
      * one of a demo library's, whose titles all end with their number.
      */
     public fun server(platforms: List<PlatformId>): ServerShelf = ServerShelf(
-        platforms.flatMapIndexed { at, platform ->
+        (platforms - AppEntry.PLATFORM).flatMapIndexed { at, platform ->
             (0 until SERVER_GAMES).map { at * SERVER_GAMES + it }.map {
                 ServerGame(
                     it.toLong(),

@@ -1,6 +1,10 @@
 {
 	"generated": "each console's start on the turntable, in degrees; written from the design's source, a change made here is carried into it",
 	"consoles": {
+		"android": {
+			"yaw": -24.0,
+			"roll": 0
+		},
 		"dreamcast": {
 			"yaw": 40.0,
 			"roll": 0

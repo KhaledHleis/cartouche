@@ -3,9 +3,11 @@ package app.cartouche.core.launch
 
 import app.cartouche.core.ContentUri
 import app.cartouche.core.PackageName
+import arrow.core.None
 import arrow.core.Option
 import arrow.core.raise.ensure
 import arrow.core.raise.option
+import arrow.core.recover
 
 /** Explicit activity target, as written after `-n`: `package/class` or `package/.RelativeClass`. */
 public data class Component(public val packageName: PackageName, public val className: String) {
@@ -77,7 +79,7 @@ public object GrantFlags {
 }
 
 /**
- * A fully resolved launch. Only [Template.resolve] builds one, which guarantees that [flags] carries no [GrantFlags]
+ * A fully resolved launch. Only a [Template] builds one, which guarantees that [flags] carries no [GrantFlags]
  * bit, that [grant] is the launched game's own URI, and that no other content URI is handed where Android grants
  * access along with the intent ([data], [ExtraValue.UriText]).
  */
@@ -93,9 +95,11 @@ public data class LaunchSpec internal constructor(
     public val extras: List<Extra>,
     /** The game's URI when the launch hands it to the target, which then needs read access to it. */
     public val grant: Option<ContentUri>,
+    /** The only package an implicit intent may open ([component] none); none when any app may. */
+    public val within: Option<PackageName> = None,
 ) {
     /** Package that receives the launch; none for an implicit intent resolved by the system. */
-    public val targetPackage: Option<PackageName> get() = component.map { it.packageName }
+    public val targetPackage: Option<PackageName> get() = component.map { it.packageName }.recover { within.bind() }
 }
 
 public sealed interface TemplateError {
@@ -115,6 +119,11 @@ public sealed interface TemplateError {
 
     public data class InvalidComponent(public val value: String) : TemplateError
 
+    public data class InvalidPackage(public val value: String) : TemplateError
+
+    /** An app's arguments aim at another app, [value] ([AppLaunch]). */
+    public data class OtherApp(public val value: PackageName) : TemplateError
+
     public data class InvalidValue(public val option: String, public val value: String) : TemplateError
 
     public data class UnknownPlaceholder(public val name: String) : TemplateError
@@ -133,6 +142,8 @@ public sealed interface TemplateError {
                 is ForbiddenOption -> "$option is not allowed: URI permissions are granted by the launcher"
                 is ForbiddenFlags -> "-f must not contain URI grant flags (0x${flags.toString(16)})"
                 is InvalidComponent -> "Invalid component \"$value\" (expected package/class)"
+                is InvalidPackage -> "Invalid package \"$value\""
+                is OtherApp -> "The arguments open ${value.value}, another app"
                 is InvalidValue -> "Invalid value \"$value\" for $option"
                 is UnknownPlaceholder -> "No value for placeholder {$name}"
                 is ForeignUri -> "$uri: the only content URI a launch may hand over is the game's"

@@ -46,6 +46,8 @@ class Result:
 	const NO_IMAGE := &"no_image"
 	const UNREADABLE_IMAGE := &"unreadable_image"
 	const UNEXPECTED := &"unexpected"
+	const BAD_ARGUMENTS := &"bad_arguments"
+	const NO_NAME := &"no_name"
 	const BAD_ADDRESS := &"bad_address"
 	const SERVER_UNREACHABLE := &"server_unreachable"
 	const NOT_A_SERVER := &"not_a_server"
@@ -693,6 +695,48 @@ class ArtAnswer extends Result:
 		super(item)
 		var raw_art: Dictionary = item.get("art", {})
 		art = Art.new(raw_art)
+
+
+class AppsAnswer extends Result:
+	var apps: Array[InstalledApp] = []
+	var shortcuts: Array[AppShortcut] = []
+
+	func _init(item: Dictionary = {}) -> void:
+		super(item)
+		for each: Dictionary in item.get("apps", []):
+			apps.append(InstalledApp.new(each))
+		for each: Dictionary in item.get("shortcuts", []):
+			shortcuts.append(AppShortcut.new(each))
+
+
+class InstalledApp:
+	var component: String
+	var name: String
+	var has_icon: bool
+	var icon: String
+	var chosen: bool
+	var installed: bool
+
+	func _init(item: Dictionary = {}) -> void:
+		component = item.get("component", "")
+		name = item.get("name", "")
+		has_icon = item.has("icon")
+		icon = item.get("icon", "")
+		chosen = item.get("chosen", false)
+		installed = item.get("installed", false)
+
+
+class AppShortcut:
+	var game_id: String
+	var name: String
+	var component: String
+	var arguments: String
+
+	func _init(item: Dictionary = {}) -> void:
+		game_id = item.get("game_id", "")
+		name = item.get("name", "")
+		component = item.get("component", "")
+		arguments = item.get("arguments", "")
 
 
 class ServerShelf extends Result:

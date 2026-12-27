@@ -22,6 +22,7 @@ import app.cartouche.core.platforms.PlatformId
 import arrow.core.Either
 import arrow.core.Option
 import arrow.core.getOrElse
+import arrow.core.raise.Raise
 import arrow.core.raise.catch
 import arrow.core.raise.either
 import arrow.core.raise.ensure
@@ -74,13 +75,26 @@ internal class Launcher(
     private val grant: (String, Uri, Int) -> Unit = context::grantUriPermission,
 ) {
     /**
+     * As [checkGame], for an app of the Android console: it has no game file, but the arguments of a shortcut may name an
+     * activity the app does not have.
+     */
+    fun checkApp(launch: Launch): Either<LaunchFailure, Intent> = either {
+        ensureInstalled(launch)
+        IntentMapper.toIntent(launch.spec).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION).also {
+            ensure(InstalledApps.opens(context.packageManager, it)) { LaunchFailure.ActivityNotFound(label(it)) }
+        }
+    }
+
+    private fun Raise<LaunchFailure>.ensureInstalled(launch: Launch) = launch.spec.targetPackage.onSome { packageName ->
+        ensure(InstalledApps.isInstalled(context.packageManager, packageName)) { LaunchFailure.NotInstalled(packageName) }
+    }
+
+    /**
      * Starts and stops nothing, so a game can be checked before the launch animation plays; Android's transition is
      * left out as the animation ends on black.
      */
     fun checkGame(launch: Launch, game: ContentUri): Either<LaunchFailure, Intent> = either {
-        launch.spec.targetPackage.onSome { packageName ->
-            ensure(InstalledApps.isInstalled(context.packageManager, packageName)) { LaunchFailure.NotInstalled(packageName) }
-        }
+        ensureInstalled(launch)
         val present = folders.exists(game).getOrElse { failure -> false.also { trace("launch") { "game unreadable: ${failure.message}" } } }
         ensure(present) { LaunchFailure.GameMissing(game) }
         IntentMapper.toIntent(launch.spec).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)

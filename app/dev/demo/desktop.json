@@ -2,6 +2,12 @@
     "catalog": {
         "platforms": [
             {
+                "id": "android",
+                "name": "Android",
+                "media": "cartridge",
+                "medium": "app_tile"
+            },
+            {
                 "id": "xbox",
                 "name": "Microsoft Xbox",
                 "media": "dvd",
@@ -229,6 +235,11 @@
                 "id": "psp",
                 "model": "PSP",
                 "maker": "Sony",
+                "coming": false
+            },
+            {
+                "id": "android",
+                "model": "Android",
                 "coming": false
             }
         ],

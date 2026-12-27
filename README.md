@@ -48,6 +48,10 @@ Dreamcast, Mega Drive and Master System yet.
 | Sega | Master System · Mega Drive (model 1 or 2) · Dreamcast |
 | Microsoft | Xbox · Xbox 360 |
 
+**Android** stands beside them, as a phone: you choose which of your device's apps are on it, give any of them a picture
+of your own, and make shortcuts that open an app with arguments, written as `adb shell am start` takes them
+(`-d https://example.org`, `--es mode night`).
+
 ## Install
 
 Download the APK from this repository's Releases page and install it on

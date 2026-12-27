@@ -10,6 +10,9 @@ follows [Keep a Changelog](https://keepachangelog.com).
 - Switch games start in Citron, Kenji-NX, Eden Legacy and Eden Optimized too, and Eden Nightly opens compressed games
   (`.nsz`, `.xcz`).
 - The Switch games of your RomM server stand on their shelf in their own case, which opens on its game card.
+- Android as a console: a phone whose games are the apps you choose from your device. An app shows its own icon, or a
+  picture of yours from its properties. X on an app makes a shortcut of it, with a name and arguments (a web address, or
+  options as `adb shell am start` takes them), shown and launched as any other app.
 
 ### Fixed
 

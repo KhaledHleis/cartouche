@@ -4,6 +4,9 @@ The domain words, as the code, the tests and the docs use them. A word here is a
 entry names the type or file that holds it.
 
 - **Absent**: a game no art source has, remembered per sources' version so it is not asked again (`Absences`).
+- **App entry**: what an entry of the Android console opens, an app or a shortcut to it with arguments (`AppEntry`,
+  `AppLaunch`). Chosen and written in the screen `AppsScreen`, kept by `AppsConsole`; it is a game in the library, with
+  no file.
 - **Approach**: the way a medium comes down to its seat in a console, a unit vector in the seat's frame
   (`ConsoleModel.approach`).
 - **Arriving file**: a file a download writes into a console's folder, named `<its name>.ready` until the user puts

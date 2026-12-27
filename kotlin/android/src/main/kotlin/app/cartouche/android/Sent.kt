@@ -310,6 +310,32 @@ internal object Sent {
     @Serializable
     class ArtAnswer(val art: Art) : Wired
 
+    /**
+     * An app the Android console can hold, named to the plugin by its [component]: its [icon] as a picture file, whether
+     * it is on the console ([chosen]), and whether the device still has it.
+     */
+    @Serializable
+    class InstalledApp(
+        val component: String,
+        val name: String,
+        val icon: Option<String> = None,
+        val chosen: Boolean,
+        val installed: Boolean,
+    ) : Wired
+
+    /** A shortcut of the Android console: [name] opens the app [component] with [arguments], as the user typed them. */
+    @Serializable
+    class AppShortcut(
+        @SerialName("game_id") val gameId: String,
+        val name: String,
+        val component: String,
+        val arguments: String,
+    ) : Wired
+
+    /** The device's apps, by name, and the console's shortcuts. */
+    @Serializable
+    class AppsAnswer(val apps: List<InstalledApp>, val shortcuts: List<AppShortcut>) : Wired
+
     /** A game of the player's game server, shown as a box on the shelf above its console's games; [id] names it to the plugin. */
     @Serializable
     class ServerGame(

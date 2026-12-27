@@ -25,7 +25,9 @@ public fun String.longOrNone(): Option<Long> = toLongOrNull().toOption()
 public inline val <reified E : Enum<E>> E.serialName: String get() = serializer<E>().descriptor.getElementName(ordinal)
 
 /** An Android application id, such as `org.dolphinemu.dolphinemu`. */
-@JvmInline public value class PackageName private constructor(public val value: String) {
+@Serializable(with = PackageNameSerializer::class)
+@JvmInline
+public value class PackageName private constructor(public val value: String) {
     public companion object {
         /** Android's rule: at least two dot-separated segments, each a letter then letters, digits or `_`. */
         private val SYNTAX = Regex("""[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+""")
@@ -40,6 +42,9 @@ public inline val <reified E : Enum<E>> E.serialName: String get() = serializer<
 public value class ContentUri private constructor(public val value: String) {
     public companion object {
         public fun parse(text: String): Option<ContentUri> = Some(text).filter { it.startsWith("content://") }.map(::ContentUri)
+
+        /** The URI of [path] at [authority]. */
+        internal fun of(authority: String, path: String): ContentUri = ContentUri("content://$authority/$path")
     }
 }
 
@@ -73,6 +78,13 @@ private object FileExtensionSerializer : KSerializer<FileExtension> by ParsedSer
     String.serializer(),
     FileExtension::parse,
     FileExtension::value,
+)
+
+private object PackageNameSerializer : KSerializer<PackageName> by ParsedSerializer(
+    "package name",
+    String.serializer(),
+    PackageName::parse,
+    PackageName::value,
 )
 
 private object ContentUriSerializer : KSerializer<ContentUri> by ParsedSerializer(

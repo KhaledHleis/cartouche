@@ -15,6 +15,7 @@ internal object IntentMapper {
     fun toIntent(spec: LaunchSpec): Intent = Intent().apply {
         spec.action.onSome { action = it }
         spec.component.onSome { component = ComponentName(it.packageName.value, it.className) }
+        spec.within.onSome { `package` = it.value }
         // Android's own API models "no data" and "no type" as nulls.
         setDataAndType(spec.data.map(Uri::parse).getOrNull(), spec.type.getOrNull())
         spec.categories.forEach(::addCategory)

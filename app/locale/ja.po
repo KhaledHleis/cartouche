@@ -831,3 +831,67 @@ msgstr "画像の権利は各所有者に帰属します"
 
 msgid "Juan Linietsky, Ariel Manzur and Godot contributors"
 msgstr "Juan Linietsky、Ariel Manzur と Godot の貢献者"
+
+msgid "Android apps"
+msgstr "Androidアプリ"
+
+msgid "Reading the apps…"
+msgstr "アプリを読み込み中…"
+
+msgid "The apps could not be read."
+msgstr "アプリを読み込めませんでした。"
+
+msgid "Not installed"
+msgstr "未インストール"
+
+msgid "Take off"
+msgstr "外す"
+
+msgid "Put on"
+msgstr "追加"
+
+msgid "New shortcut"
+msgstr "新しいショートカット"
+
+msgid "Change the shortcut"
+msgstr "ショートカットを変更"
+
+msgid "Its name on the console"
+msgstr "コンソールでの名前"
+
+msgid "An address to open, or options as am start takes them: -d address, -a action, --es name text"
+msgstr "開くアドレス、または am start と同じオプション：-d アドレス、-a アクション、--es 名前 テキスト"
+
+msgid "These arguments are not written right: {detail}"
+msgstr "引数の書き方が正しくありません：{detail}"
+
+msgid "Paste"
+msgstr "貼り付け"
+
+msgid "Remove the console"
+msgstr "コンソールを削除"
+
+msgid "App icon"
+msgstr "アプリのアイコン"
+
+msgid "No apps yet"
+msgstr "アプリはまだありません"
+
+msgid "Go back and edit the console to choose them"
+msgstr "戻ってコンソールを編集し、アプリを選んでください"
+
+msgid "This app is no longer installed."
+msgstr "このアプリはもうインストールされていません。"
+
+msgid "The app could not be opened."
+msgstr "アプリを開けませんでした。"
+
+msgid "Its apps and shortcuts will be removed from Cartouche. The apps stay installed."
+msgstr "アプリとショートカットが Cartouche から削除されます。アプリ自体はインストールされたままです。"
+
+msgid "You choose its apps next."
+msgstr "次にアプリを選びます。"
+
+msgid "{count} app on the console"
+msgid_plural "{count} apps on the console"
+msgstr[0] "コンソールのアプリ：{count}個"
