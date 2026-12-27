@@ -131,9 +131,10 @@ func test_every_console_of_the_demo_takes_its_medium_onto_its_seat_and_turns_it_
 				.override_failure_message("%s holds its disc still" % console.name).is_true()
 			spindles += 1
 		launched += 1
-	# The demo's ring holds every console ready to be added.
+	# The demo's ring holds every console ready to be added but Android, whose apps are the player's to choose.
 	assert_int(launched).is_equal(Appearance.defaults(ConsoleManifest.found()).values().filter(
-		func(manifest: ConsoleManifest) -> bool: return not manifest.is_coming()).size())
+		func(manifest: ConsoleManifest) -> bool:
+			return not manifest.is_coming() and manifest.platform != AppsScreen.PLATFORM).size())
 	# The spindle check above must have looked at some.
 	assert_int(spindles).is_greater(0)
 

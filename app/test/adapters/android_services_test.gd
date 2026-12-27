@@ -139,11 +139,18 @@ func test_inv_21_a_start_is_asked_with_the_deadline_that_ends_before_the_carouse
 	assert_str(plugin.launch_requests[0]["game_id"]).is_equal("ps2/a")
 
 
-func test_without_the_plugin_and_without_a_form_story_a_console_can_be_set_up_but_not_placed() -> void:
+func test_without_the_plugin_and_without_a_form_story_a_console_can_be_set_up_and_placed() -> void:
 	assert_bool((Android._plugin as DesktopPlugin).form().is_empty()).is_true()
 	assert_array(Android.installed_players("ps2")).is_not_empty()
 	assert_bool((await Android.pick_folder()).ok).is_true()
-	assert_str((await Android.place_console("ps2", 0)).code).is_equal("unavailable")
+	var plugin := Android._plugin as DesktopPlugin
+	var standing := plugin._current.duplicate(true)
+	var refused := await Android.place_console("ps2", 99)
+	var placed := await Android.place_console("ps2", 1)
+	plugin._current = standing
+	assert_str(refused.code).is_equal(AndroidServices.Result.GAP_OUT_OF_RANGE)
+	assert_bool(placed.ok).is_true()
+	assert_int(placed.order.find("ps2")).is_equal(1)
 
 
 func test_without_the_plugin_and_without_a_form_story_a_model_chosen_in_edit_is_saved() -> void:

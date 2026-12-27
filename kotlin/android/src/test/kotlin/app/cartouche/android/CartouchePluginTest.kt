@@ -2,7 +2,14 @@
 package app.cartouche.android
 
 import android.app.Activity
+import android.content.ComponentName
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
+import android.graphics.Color
 import android.graphics.ImageDecoder
+import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Looper
 import android.provider.DocumentsContract
@@ -16,11 +23,13 @@ import app.cartouche.android.storage.fileRow
 import app.cartouche.android.storage.installDocuments
 import app.cartouche.android.storage.rows
 import app.cartouche.core.FileName
+import app.cartouche.core.library.AppEntry
 import app.cartouche.core.library.Arriving
 import app.cartouche.core.library.Disc
 import app.cartouche.core.library.Library
 import app.cartouche.core.library.ListedFile
 import app.cartouche.core.library.PlatformSetup
+import app.cartouche.core.library.apps
 import app.cartouche.core.library.game
 import app.cartouche.core.platforms.PlatformId
 import app.cartouche.core.platforms.definition
@@ -410,6 +419,133 @@ class CartouchePluginTest {
         h.scope.runCurrent()
         // Its worker ran: no server paired here, so it failed, as a download that could not reach its server.
         state().text("state") shouldBe "failed"
+        h.done()
+    }
+
+    private val player = ComponentName("org.example.player", "org.example.player.Main")
+
+    /** An app of the home screen, its icon one colour. */
+    private fun install(app: ComponentName, icon: Int) {
+        val packages = shadowOf(context.packageManager)
+        packages.installPackage(
+            PackageInfo().apply {
+                packageName = app.packageName
+                applicationInfo =
+                    ApplicationInfo().apply {
+                        packageName = app.packageName
+                        enabled = true
+                        nonLocalizedLabel = app.packageName.substringAfterLast('.')
+                    }
+            },
+        )
+        packages.addActivityIfNotPresent(app)
+        packages.addIntentFilterForActivity(app, IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) })
+        packages.addActivityIcon(app, ColorDrawable(icon))
+    }
+
+    private fun JsonObject.items(key: String) = getValue(key).jsonArray.map { it.jsonObject }
+
+    /** The plugin, the Android console on its library. */
+    private fun withAndroid() = Plugin().apply {
+        val store = LibraryStore(File(files, "library.json"))
+        store.save(Library().withSetup(AppEntry.PLATFORM, PlatformSetup())).shouldBeRight()
+    }
+
+    private fun Plugin.offered() =
+        answerTo { plugin.installedApps(it) }.items("apps").single { it.text("component") == player.flattenToString() }
+
+    private fun shortcut(arguments: String, name: String = "Night radio") = Dictionary().apply {
+        put("name", name)
+        put("component", player.flattenToString())
+        put("arguments", arguments)
+    }
+
+    @Test
+    fun `an app put on the Android console is offered as chosen, shows its icon, and stays after a restart`() {
+        install(player, Color.RED)
+        val h = withAndroid()
+        val before = h.offered()
+        before.text("chosen") shouldBe "false"
+        File(before.text("icon")).exists() shouldBe true
+        val chosen = h.answerTo { h.plugin.chooseApps(it, arrayOf(player.flattenToString())) }
+        withClue(chosen) { chosen.text("ok") shouldBe "true" }
+        chosen.items("art").size shouldBe 1
+        h.offered().text("chosen") shouldBe "true"
+        val kept = LibraryStore(File(h.files, "library.json")).load().shouldBeRight().library
+        kept.apps.map { (game, _) -> game.title } shouldBe listOf("player")
+        h.done()
+    }
+
+    @Test
+    fun `an app the device does not have is not put on the console, one on it that is gone is still listed`() {
+        install(player, Color.RED)
+        val h = withAndroid()
+        h.answerTo { h.plugin.chooseApps(it, arrayOf("org.example.absent/.Main")) }.text("code") shouldBe "not_installed"
+        h.answerTo { h.plugin.chooseApps(it, arrayOf(player.flattenToString())) }.text("ok") shouldBe "true"
+        shadowOf(context.packageManager).removePackage(player.packageName)
+        shadowOf(context.packageManager).removeActivity(player)
+        val gone = h.answerTo { h.plugin.installedApps(it) }.items("apps").single()
+        gone.text("name") shouldBe "player"
+        gone.text("installed") shouldBe "false"
+        h.done()
+    }
+
+    @Test
+    fun `a shortcut starts its app with its arguments, and an app starts as from the home screen`() {
+        install(player, Color.RED)
+        val h = withAndroid()
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        h.hostedBy(activity)
+        h.answerTo { h.plugin.saveShortcut(it, shortcut("--es mode night --ez loud true")) }.text("ok") shouldBe "true"
+        h.answerTo { h.plugin.chooseApps(it, arrayOf(player.flattenToString())) }.text("ok") shouldBe "true"
+
+        fun launched(game: String): Intent {
+            val request =
+                Dictionary().apply {
+                    put("game_id", game)
+                    put("within_ms", 60_000)
+                }
+            val answer = h.answerTo { h.plugin.launchGame(it, request) }
+            withClue(answer) { answer.text("ok") shouldBe "true" }
+            return shadowOf(activity).nextStartedActivity.shouldNotBeNull()
+        }
+        val made = h.answerTo { h.plugin.installedApps(it) }.items("shortcuts").single()
+        val started = launched(made.text("game_id"))
+        started.component shouldBe player
+        started.getStringExtra("mode") shouldBe "night"
+        started.getBooleanExtra("loud", false) shouldBe true
+        val home = launched("android/${player.packageName}/${player.className}")
+        home.component shouldBe player
+        home.action shouldBe Intent.ACTION_MAIN
+        home.hasCategory(Intent.CATEGORY_LAUNCHER) shouldBe true
+        home.extras?.keySet().orEmpty().shouldBeEmpty()
+        h.done()
+    }
+
+    @Test
+    fun `a shortcut with wrong arguments or no name is refused with its reason, and one removed is gone`() {
+        install(player, Color.RED)
+        val h = withAndroid()
+        val wrong = h.answerTo { h.plugin.saveShortcut(it, shortcut("--nonsense x")) }
+        wrong.text("code") shouldBe "bad_arguments"
+        wrong.text("detail") shouldContain "nonsense"
+        h.answerTo { h.plugin.saveShortcut(it, shortcut("", name = " ")) }.text("code") shouldBe "no_name"
+        h.answerTo { h.plugin.saveShortcut(it, shortcut("")) }.text("ok") shouldBe "true"
+        val made = h.answerTo { h.plugin.installedApps(it) }.items("shortcuts").single()
+        h.answerTo { h.plugin.removeApp(it, made.text("game_id")) }.text("ok") shouldBe "true"
+        h.answerTo { h.plugin.installedApps(it) }.items("shortcuts").shouldBeEmpty()
+        h.done()
+    }
+
+    @Test
+    fun `an app's label offers its icon, and shows it again once chosen`() {
+        install(player, Color.RED)
+        val h = withAndroid()
+        h.answerTo { h.plugin.chooseApps(it, arrayOf(player.flattenToString())) }.text("ok") shouldBe "true"
+        val id = "android/${player.packageName}/${player.className}"
+        val icon = h.answerTo { h.plugin.labelVariants(it, id) }.items("variants").single()
+        val restored = h.answerTo { h.plugin.chooseLabel(it, id, icon.text("region"), icon.text("source")) }
+        withClue(restored) { restored.text("ok") shouldBe "true" }
         h.done()
     }
 }

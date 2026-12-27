@@ -5,6 +5,12 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+### Added
+
+- Android as a console: a phone whose games are the apps you choose from your device. An app shows its own icon, or a
+  picture of yours from its properties. X on an app makes a shortcut of it, with a name and arguments (a web address, or
+  options as `adb shell am start` takes them), shown and launched as any other app.
+
 ## [0.6.1] - 2026-12-08
 
 ### Fixed

@@ -72,7 +72,8 @@ func test_every_medium_s_label_face_has_the_proportions_of_the_labels_cut_for_it
 		# A disc's label is its whole face on a square, a cartridge's cut by its front; an app's
 		# is its icon, looked for nowhere.
 		if found[medium].media == "cartridge":
-			assert_bool(medium in checked or medium in Fixtures.LATER_MEDIA or medium == "app_tile").override_failure_message("%s: no front" % medium).is_true()
+			var known: bool = medium in checked or medium in Fixtures.LATER_MEDIA or medium == "app_tile"
+			assert_bool(known).override_failure_message("%s: no front" % medium).is_true()
 		else:
 			assert_float(_face(found[medium])).is_equal_approx(1.0, 0.001)
 	assert_array(checked).contains(["nes_cart", "famicom_cart", "snes_pal_cart", "snes_us_cart", "gba_cart"])
