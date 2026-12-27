@@ -22,7 +22,7 @@ One line under `consoles` of `app/data/boxes.json`, keyed by the platform's id:
 
 | Key | Says |
 |---|---|
-| `box` | the box: a folder of `app/carousel/boxes/` (`dvd_case`, `gc_case`, `xbox_case`, `gb_box`, `gba_box`, `snes_box`, `n64_box`) or a key of `boxes` (`jewel_case`, `nes_box`) |
+| `box` | the box: a folder of `app/carousel/boxes/` (`dvd_case`, `gc_case`, `xbox_case`, `gb_box`, `gba_box`, `snes_box`, `n64_box`) or a key of `boxes` (`jewel_case`, `nes_box`, `switch_case`) |
 | `shell` | the plastic's colour. Leave it out for a card box: it then takes the board's colour, `card` |
 | `band`, `ink`, `text` | on a game without a scan: the band across the cover, and the console's name written on it in that ink |
 | `band_left` | optional: the band runs down the cover's left side, as on a PlayStation jewel case |
@@ -57,6 +57,7 @@ For a box no folder stands for. Measure a real one, PAL, in millimetres.
    |---|---|
    | `kind` | `case` (a keep case: a tray, its lid on the spine's side), `jewel` (a CD jewel case) or `card` (a card box, its flap at the top of the back) |
    | `size` | width, height, depth |
+   | `lid` | optional: how deep a `case`'s or a `jewel`'s lid is. It must be deeper than the medium is thick, or a cartridge shows through it closed |
    | `spine` | optional, `"top"`: a landscape box, its spine along its top and bottom |
    | `scans` | optional: the part of the `cover` or the `back` its scan covers when not all of it, from the face's top left (x, y, width, height) |
 

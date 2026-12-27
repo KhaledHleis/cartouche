@@ -1,5 +1,5 @@
 {
-  "why": "The insides of the boxes of the server shelf as on PAL retail boxes, in millimetres: scripts/bake_boxes.sh bakes them into app/carousel/boxes/insides/ on the faces of the boxes of boxes.json (their sizes are read there, never here). Each part lies `on` a face: a case's `tray` (its body's front, under the lid) or `cover` (the lid's inside), a card box's `top` (under its flap) or `flap` (its underside); x runs right (on a cover, away from the hinge), y up (on a top or a flap, to the front). Its place `at` is from the face's middle, or from its edges where `from` says (-1, 1), copied across the middle where `mirror` says; a `seat` part stands round the medium the box holds, wherever the shelf lays it; an `only` part is in that console's box alone. Shapes: `box` (size), `fill` (the face less its insets left, right, bottom, top), `star` (radii in and out, teeth; equal radii make a disc), `tab` (a half disc of radius, round side `facing`), `ring` (radii, steps), `frame` (bars of `border` round a hole of size). `lift` raises it off the face, `height` is its thickness (0: flat). Sizes come from the 120 mm disc, the 80 mm mini disc and the cartridges' real sizes; the rest is estimated from photos, to correct with a ruler. Colours by role: `inside` is the case's own plastic (BoxPlace), the others are listed in `materials` (colour, roughness). The Xbox 360's case is translucent green plastic: its shell's opacity looking straight at it and at its edges, its inside the paper behind it, the shell lightened.",
+  "why": "The insides of the boxes of the server shelf as on PAL retail boxes, in millimetres: scripts/bake_boxes.sh bakes them into app/carousel/boxes/insides/ on the faces of the boxes of boxes.json (their sizes are read there, never here). Each part lies `on` a face: a case's `tray` (its body's front, under the lid) or `cover` (the lid's inside), a card box's `top` (under its flap) or `flap` (its underside); x runs right (on a cover, away from the hinge), y up (on a top or a flap, to the front). Its place `at` is from the face's middle, or from its edges where `from` says (-1, 1), copied across the middle where `mirror` says; a `seat` part stands round the medium the box holds, wherever the shelf lays it; an `only` part is in that console's box alone. Shapes: `box` (size), `fill` (the face less its insets left, right, bottom, top), `star` (radii in and out, teeth; equal radii make a disc), `tab` (a half disc of radius, round side `facing`), `ring` (radii, steps), `frame` (bars of `border` round a hole of size). `lift` raises it off the face, `height` is its thickness (0: flat). Sizes come from the 120 mm disc, the 80 mm mini disc and the cartridges' real sizes; the rest is estimated from photos, to correct with a ruler. Colours by role: `inside` is the case's own plastic (BoxPlace), the others are listed in `materials` (colour, roughness). The Xbox 360's case is translucent green plastic: its shell's opacity looking straight at it and at its edges, its inside the paper behind it, the shell lightened. The Switch's is clear plastic, faintly grey.",
   "materials": {
     "tray": ["#0b0b0c", 0.14],
     "hollow": ["#060607", 0.6],
@@ -9,7 +9,8 @@
     "sleeve": ["#111113", 0.38]
   },
   "translucent": {
-    "xbox360": {"opacity": 0.58, "edge_opacity": 0.78, "edge_darkened": 0.45, "inside_lightened": 0.45}
+    "xbox360": {"opacity": 0.58, "edge_opacity": 0.78, "edge_darkened": 0.45, "inside_lightened": 0.45},
+    "switch": {"opacity": 0.5, "edge_opacity": 0.75, "edge_darkened": 0.3, "inside_lightened": 0.0}
   },
   "boxes": {
     "jewel_case": [
@@ -22,6 +23,10 @@
       {"why": "the black dust sleeve round the cartridge (119 x 19.6), open at the top", "on": "top", "seat": true, "shape": "frame", "size": [120.0, 20.4], "border": 0.6, "lift": 0.1, "height": 0.0, "role": "sleeve"},
       {"on": "top", "shape": "box", "at": [0.0, 3.0], "from": [0, -1], "size": [110.0, 1.6], "lift": 0.1, "height": 0.0, "role": "paper"},
       {"on": "flap", "shape": "fill", "inset": [0.0, 0.0, 0.0, 0.0], "lift": 0.05, "height": 0.0, "role": "board"}
+    ],
+    "switch_case": [
+      {"why": "the raised frame round the game card (21.5 x 31.3)", "on": "tray", "seat": true, "shape": "frame", "size": [22.3, 32.1], "border": 2.4, "height": 2.4, "role": "inside"},
+      {"why": "the cover's four tabs holding a booklet, by its corners", "on": "cover", "shape": "tab", "at": [2.0, 24.0], "from": [1, 1], "mirror": [true, true], "radius": 4.0, "facing": [-1.0, 0.0], "height": 0.8, "role": "inside"}
     ]
   }
 }

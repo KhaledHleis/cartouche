@@ -38,7 +38,7 @@ use it, contribute to it, or fork it and make it yours.
 ## Consoles
 
 Nineteen consoles, each a 3D model of the real one. Eighteen are ready to play; the PS Vita is shown greyed as
-coming soon until its launch is made. The shelf of your RomM server's games does not cover the PSP, DS Lite, Switch,
+coming soon until its launch is made. The shelf of your RomM server's games does not cover the PSP, DS Lite,
 Dreamcast, Mega Drive and Master System yet.
 
 | Maker | Consoles |

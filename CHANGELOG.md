@@ -5,6 +5,16 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+### Added
+
+- Switch games start in Citron, Kenji-NX, Eden Legacy and Eden Optimized too, and Eden Nightly opens compressed games
+  (`.nsz`, `.xcz`).
+- The Switch games of your RomM server stand on their shelf in their own case, which opens on its game card.
+
+### Fixed
+
+- A Switch game's updates and DLC, kept beside it, no longer show as games of their own.
+
 ## [0.6.1] - 2026-12-08
 
 ### Fixed

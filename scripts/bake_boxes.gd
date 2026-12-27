@@ -26,7 +26,7 @@ const _DATA := "res://data/boxes.json"
 const _INSIDE_DATA := "res://data/box_insides.json"
 const _FOLDER := "res://carousel/boxes"
 const _INSIDES := "res://carousel/boxes/insides"
-## A case's lid, a jewel case's, in millimetres.
+## A case's lid, a jewel case's, in millimetres, unless the table gives the box's own (`lid`).
 const _CASE_LID := 2.0
 const _JEWEL_LID := 3.0
 ## A card box's flap.
@@ -60,7 +60,8 @@ func _ready() -> void:
 		var lying: bool = box.get("spine", "") == "top"
 		var scans: Dictionary = box.get("scans", {})
 		var parts: Array = insides[id]
-		var root := _box(id, kind, Vector3(size[0], size[1], size[2]), lip, lying, scans)
+		var lid: float = box.get("lid", _JEWEL_LID if kind == "jewel" else _CASE_LID)
+		var root := _box(id, kind, Vector3(size[0], size[1], size[2]), lip, lying, scans, lid)
 		var inside := _inside(id, _faces(root), parts)
 		var indices := 0
 		for part: MeshInstance3D in inside.get_children():
@@ -73,8 +74,10 @@ func _ready() -> void:
 	get_tree().quit()
 
 
-## The scene of box [param id], [param kind], of [param size], printed as [param scans] says.
-func _box(id: String, kind: String, size: Vector3, lip: float, lying: bool, scans: Dictionary) -> Node3D:
+## The scene of box [param id], [param kind], of [param size], printed as [param scans] says; a case's lid is
+## [param lid_depth] deep.
+func _box(id: String, kind: String, size: Vector3, lip: float, lying: bool, scans: Dictionary,
+		lid_depth: float) -> Node3D:
 	var w := size.x
 	var h := size.y
 	var d := size.z
@@ -107,7 +110,7 @@ func _box(id: String, kind: String, size: Vector3, lip: float, lying: bool, scan
 		_face(faces[lid], centre + Vector3.UP * _FLAP / 2.0, Vector3.UP, Vector2(w, d), Rect2(top.position
 			+ top.size * Vector2(out / sheet.x, out / sheet.z), top.size * Vector2(w / sheet.x, d / sheet.z)))
 	else:
-		var c := _JEWEL_LID if kind == "jewel" else _CASE_LID
+		var c := lid_depth
 		var tray := d - c
 		var z0 := -d / 2.0
 		var radius := _JEWEL_ROUND if kind == "jewel" else _CASE_ROUND
