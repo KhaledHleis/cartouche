@@ -255,6 +255,35 @@ class ScanTest {
     }
 
     @Test
+    fun `a Switch update or DLC beside its game is no game, a file holding the game with them is`() {
+        val switch = shipped("switch")
+        val games =
+            listOf(
+                "Mario Kart 8 Deluxe [0100152000022000][v0][US].nsp",
+                "Mario Kart 8 Deluxe.xci",
+                "Crystal Saga [0100ABCDEF012000][v0] (Update).nsp",
+                "Neon Saga [0100ABCDEF014000][0100ABCDEF014800][v131072].xci",
+                "Solar Saga [0100abcdef016000].nsz",
+                "Silent Saga [1.0.2 + 3 DLC].xcz",
+                "Homebrew.nro",
+            )
+        val addOns =
+            listOf(
+                "Mario Kart 8 Deluxe [0100152000022800][v1048576][US].nsp",
+                "Mario Kart 8 Deluxe - Booster Course Pass [0100152000023001][v0].nsp",
+                "Solar Saga [0100abcdef016800][v65536].NSZ",
+                "Crystal Saga [DLC].nsp",
+                "Crystal Saga (Update).nsp",
+                "Crystal Saga [UPD].nsp",
+            )
+        val scan = Scan.of(switch, contents((games + addOns).map { listed(it) }), TitleIndex.EMPTY, DiscGrouping.GROUPED)
+        scan.games.map { it.discs.head.file.name.value } shouldContainExactlyInAnyOrder games
+        scan.ignored.map { it.file.name.value to it.reason } shouldContainExactlyInAnyOrder addOns.map { it to IgnoreReason.UNSUPPORTED }
+        // The title ids and versions of their names never show.
+        scan.games.first { it.discs.head.file.name.value == games.first() }.title shouldBe "Mario Kart 8 Deluxe"
+    }
+
+    @Test
     fun `copies and other formats of a game stay separate games`() {
         val copy = listed("Dark Cloud (Europe).chd", id = "backup")
         scan(listed("Dark Cloud (Europe).chd"), copy).games.map { it.discs.size } shouldBe listOf(1, 1)

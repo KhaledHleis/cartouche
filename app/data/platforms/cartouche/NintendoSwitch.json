@@ -6,7 +6,7 @@
     "uniqueId": "switch",
     "shortname": "switch",
     "description": null,
-    "acceptedFilenameRegex": "^(?!(?:\\._|\\.).*).*$",
+    "acceptedFilenameRegex": "^(?!\\.)(?:(?=.*\\[01[0-9a-f]{11}000\\])|(?!.*(?:\\[01[0-9a-f]{14}\\]|[\\[(](?:update|upd|dlc)[\\])]))).*$",
     "scraperSourceList": [],
     "boxArtAspectRatioId": 2,
     "useCustomBoxArtAspectRatio": true,
@@ -31,9 +31,49 @@
     {
       "name": "switch - Eden Nightly",
       "uniqueId": "switch.dev.eden.eden_emulator.nightly",
+      "description": "Supported extensions: nro, nsp, nsz, xci, xcz.",
+      "acceptedFilenameRegex": "^(.*)\\.(?:nro|nsp|nsz|xci|xcz)$",
+      "amStartArguments": "-n dev.eden.eden_emulator.nightly/org.yuzu.yuzu_emu.activities.EmulationActivity\n -a android.nfc.action.TECH_DISCOVERED\n -d {file.uri}",
+      "killPackageProcesses": false,
+      "killPackageProcessesWarning": true,
+      "extra": ""
+    },
+    {
+      "name": "switch - Eden Legacy",
+      "uniqueId": "switch.dev.legacy.eden_emulator",
       "description": "Supported extensions: nro, nsp, xci.",
       "acceptedFilenameRegex": "^(.*)\\.(?:nro|nsp|xci)$",
-      "amStartArguments": "-n dev.eden.eden_emulator.nightly/org.yuzu.yuzu_emu.activities.EmulationActivity\n -a android.nfc.action.TECH_DISCOVERED\n -d {file.uri}",
+      "amStartArguments": "-n dev.legacy.eden_emulator/org.yuzu.yuzu_emu.activities.EmulationActivity\n -a android.nfc.action.TECH_DISCOVERED\n -d {file.uri}",
+      "killPackageProcesses": false,
+      "killPackageProcessesWarning": true,
+      "extra": ""
+    },
+    {
+      "name": "switch - Eden Optimized",
+      "uniqueId": "switch.com.miHoYo.Yuanshen",
+      "description": "Supported extensions: nro, nsp, xci.",
+      "acceptedFilenameRegex": "^(.*)\\.(?:nro|nsp|xci)$",
+      "amStartArguments": "-n com.miHoYo.Yuanshen/org.yuzu.yuzu_emu.activities.EmulationActivity\n -a android.nfc.action.TECH_DISCOVERED\n -d {file.uri}",
+      "killPackageProcesses": false,
+      "killPackageProcessesWarning": true,
+      "extra": ""
+    },
+    {
+      "name": "switch - Citron",
+      "uniqueId": "switch.org.citron.citron_emu",
+      "description": "Supported extensions: nro, nsp, xci.",
+      "acceptedFilenameRegex": "^(.*)\\.(?:nro|nsp|xci)$",
+      "amStartArguments": "-n org.citron.citron_emu/org.citron.citron_emu.activities.EmulationActivity\n -a android.nfc.action.TECH_DISCOVERED\n -d {file.uri}",
+      "killPackageProcesses": false,
+      "killPackageProcessesWarning": true,
+      "extra": ""
+    },
+    {
+      "name": "switch - Kenji-NX",
+      "uniqueId": "switch.org.kenjinx.android",
+      "description": "Supported extensions: nro, nsp, xci.",
+      "acceptedFilenameRegex": "^(.*)\\.(?:nro|nsp|xci)$",
+      "amStartArguments": "-n org.kenjinx.android/.MainActivity\n -a org.kenjinx.android.LAUNCH_GAME\n -e bootPath {file.uri}",
       "killPackageProcesses": false,
       "killPackageProcessesWarning": true,
       "extra": ""

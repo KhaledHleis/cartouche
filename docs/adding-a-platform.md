@@ -40,7 +40,7 @@ Each player:
 |---|---|
 | `name` | `<shortname> - <Emulator>`, such as `switch - Eden` |
 | `uniqueId` | `<platform>.<package>`, unique among all players |
-| `acceptedFilenameRegex` | the game files it opens, written `^(.*)\.(?:ext|ext)$` so the extensions can be read. Games only: never a data file, even one the emulator opens (the Switch takes `nro|nsp|xci`, never `.nca`) |
+| `acceptedFilenameRegex` | the game files it opens, written `^(.*)\.(?:ext|ext)$` so the extensions can be read. Games only: never a data file, even one the emulator opens (the Switch takes `nsp`, never `.nca`) |
 | `amStartArguments` | the launch template: a subset of `am start`'s arguments |
 
 ```text

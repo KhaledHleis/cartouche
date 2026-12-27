@@ -158,6 +158,24 @@ class CatalogTest {
     }
 
     @Test
+    fun `each Switch emulator is handed the game itself, a compressed one only where it is opened`() {
+        val switch = shippedCatalog.platform(PlatformId("switch")).shouldBeSome()
+        switch.players.map { it.emulatorName } shouldBe
+            listOf("Eden", "Eden Nightly", "Eden Legacy", "Eden Optimized", "Citron", "Kenji-NX")
+        val game = GameFile(FileName("Game [0100152000022000][v0].nsp"), uri("content://x"), None)
+        switch.players.forEach { player ->
+            val spec = shippedCatalog.launch(player.id, game).shouldBeRight().spec
+            spec.grant shouldBe Some(game.uri)
+            // Kenji-NX reads the game from an extra, every other from the intent's data.
+            (spec.extras.map { it.key } to spec.data.isSome()) shouldBe
+                if (player.emulatorName == "Kenji-NX") listOf("bootPath") to false else emptyList<String>() to true
+        }
+        listOf("Game.nsz", "Game.XCZ").forEach { compressed ->
+            switch.players.filter { switch.opens(FileName(compressed), it) }.map { it.emulatorName } shouldBe listOf("Eden Nightly")
+        }
+    }
+
+    @Test
     fun `INV-16 a profile says what its scans show and each cartridge front's shape and label, and refuses a label off it`() {
         fun profiles(art: String) = Catalog.parse(
             listOf(definition(platform = "p")),
