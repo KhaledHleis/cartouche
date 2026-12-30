@@ -13,6 +13,8 @@ const WHOLE := Rect2(0.0, 0.0, 1.0, 1.0)
 const _LABEL_VIEW := preload("res://carousel/label_view.tscn")
 const _DEMO_ART := preload("res://carousel/demo_label.gdshader")
 const _LABEL_WIDTH := 512
+## The medium of the Android apps, the only one the player makes of a material of their own ([method dress]).
+const _TILE := "app_tile"
 ## A title area at least this tall, as a fraction of the label, takes the theme's font size;
 ## a smaller one shrinks it.
 const _FULL_TITLE_HEIGHT := 0.22
@@ -40,6 +42,7 @@ var _fade: ModelFade
 ## The size of its view while it holds a blank; it holds nothing otherwise.
 var _drawn_size := Vector2i.ZERO
 var _label_mesh: MeshInstance3D
+var _is_tile := false
 var _view: SubViewport = _LABEL_VIEW.instantiate()
 var _background: ColorRect = _view.get_node("Background")
 var _title: Label = _view.get_node("Title")
@@ -67,6 +70,7 @@ func _init(model: PackedScene) -> void:
 	var material: ShaderMaterial = label.get_surface_override_material(0).duplicate()
 	label.set_surface_override_material(0, material)
 	_label_mesh = label
+	_is_tile = ConsoleManifest.folder_of(model) == _TILE
 	_fade = ModelFade.new(instance)
 	var face := label.get_aabb().size
 	# To a ten-thousandth: a disc's face, built round, is square.
@@ -103,6 +107,23 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		alive -= 1
 		_hold_view(false)
+
+
+## Makes the tile of an Android app of [param finish]; nothing for another medium, whose plastic is its console's.
+func dress(finish: TileFinish) -> void:
+	if not _is_tile:
+		return
+	# Found again: lent, the model is out of here ([method lend]).
+	var shell: MeshInstance3D = instance.get_node(^"Shell")
+	var parameters := finish.shell_parameters()
+	for parameter in parameters:
+		_fade.set_shader_value(shell, parameter, parameters[parameter])
+	var icon := finish.icon_parameters()
+	for parameter in icon:
+		_fade.set_shader_value(_label_mesh, parameter, icon[parameter])
+	shell.scale.z = finish.thickness()
+	_label_mesh.scale = Vector3(finish.icon_size(), finish.icon_size(), finish.thickness())
+	dirty = true
 
 
 func is_blank() -> bool:

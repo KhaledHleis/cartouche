@@ -15,6 +15,8 @@
 [ext_resource type="Script" path="res://screens/button_glyph.gd" id="14"]
 [ext_resource type="Script" path="res://screens/button_hint.gd" id="20"]
 [ext_resource type="PackedScene" path="res://studio/hint_row.tscn" id="hint_row"]
+[ext_resource type="PackedScene" path="res://carousel/looks/look_panel.tscn" id="look_panel"]
+[ext_resource type="Script" path="res://studio/studio_label.gd" id="folder_name"]
 [ext_resource type="Script" path="res://screens/add_ball.gd" id="21"]
 [ext_resource type="Script" path="res://carousel/properties/operating_light.gd" id="22"]
 [ext_resource type="Shader" path="res://carousel/properties/operating_light.gdshader" id="23"]
@@ -214,6 +216,12 @@ script = ExtResource("20")
 button = &"↓"
 text = "Arrange"
 
+[node name="FoldersHint" type="Control" parent="ConsoleTitle/ConsoleHints"]
+layout_mode = 2
+script = ExtResource("20")
+button = &"l1"
+text = "Folders and apps"
+
 [node name="ConsoleRail" parent="." instance=ExtResource("rail")]
 unique_name_in_owner = true
 
@@ -272,6 +280,26 @@ offset_top = 66.78
 offset_bottom = 167.78
 mouse_filter = 2
 script = ExtResource("games_logo")
+
+[node name="FolderName" type="Label" parent="GamesLogo"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_right = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"ScreenTitle"
+auto_translate_mode = 2
+theme_override_font_sizes/font_size = 52
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+script = ExtResource("folder_name")
 
 [node name="NoGames" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
@@ -388,6 +416,18 @@ layout_mode = 2
 script = ExtResource("20")
 button = &"r3"
 text = "Close-up"
+
+[node name="GameFoldersHint" type="Control" parent="GamesHints"]
+layout_mode = 2
+script = ExtResource("20")
+button = &"l1"
+text = "Folders"
+
+[node name="LookHint" type="Control" parent="GamesHints"]
+layout_mode = 2
+script = ExtResource("20")
+button = &"select"
+text = "Look"
 
 [node name="Switches" type="Control" parent="."]
 unique_name_in_owner = true
@@ -520,6 +560,11 @@ layout_mode = 2
 script = ExtResource("20")
 button = &"b"
 text = "Back"
+
+[node name="LookPanel" parent="." instance=ExtResource("look_panel")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
 
 [node name="Search" parent="." instance=ExtResource("30")]
 unique_name_in_owner = true

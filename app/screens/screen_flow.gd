@@ -50,6 +50,7 @@ var android: AndroidServices = Android:
 			_add_console.android = services
 			_server.android = services
 			_apps.android = services
+			_all_apps.android = services
 ## Milliseconds since the start, as a held save's two seconds are counted: the engine's clock, a fake one in tests.
 var clock := Callable(Time, &"get_ticks_msec")
 ## Drops the console added from the server's consoles onto the ring ([code](library, platform_id) -> void[/code]),
@@ -65,6 +66,14 @@ var place: Callable
 var climb: Callable
 ## Where the consoles screen shows the selected console, on the screen.
 var console_point := Vector2(640, 478)
+## The player's folders, the carousel's own, which the pages changing them keep.
+var folders := GameFolders.new()
+## The picture of a game on a tile ([code](game) -> TileGrid.Picture[/code]).
+var picture_of: Callable:
+	set(of):
+		picture_of = of
+		_folders_page.picture_of = of
+		_folder_games.picture_of = of
 ## The library as the carousel shows it, kept up to date by the screens that change it.
 var library: AndroidServices.Library
 
@@ -100,6 +109,9 @@ var _shelf_timer := Timer.new()
 @onready var _language_screen: CardChoiceScreen = %Language
 @onready var _server: ServerScreen = %Server
 @onready var _apps: AppsScreen = %Apps
+@onready var _folders_page: FoldersScreen = %Folders
+@onready var _folder_games: FolderGamesScreen = %FolderGames
+@onready var _all_apps: AllAppsScreen = %AllApps
 @onready var _credits: CreditsScreen = %Credits
 @onready var _pending: Label = %Saving
 @onready var _settings: SettingsMenu = %Settings
@@ -111,6 +123,8 @@ func _ready() -> void:
 	_settings.sound_level_changed.connect(_change_sound_level)
 	_wall.changed.connect(_change_wall)
 	_tune.moved.connect(func() -> void: _shelf_timer.start(_SHELF_KEPT_AFTER_S))
+	_folders_page.changed.connect(_keep_folders)
+	_folder_games.changed.connect(_keep_folders)
 	_shelf_timer.one_shot = true
 	_shelf_timer.timeout.connect(_keep_shelf)
 	_tune.add_child(_shelf_timer)
@@ -193,6 +207,60 @@ func pair_server() -> bool:
 	var paired: Variant = await _present(_server, ServerScreen.ON_THE_WAY)
 	_close()
 	return paired == true
+
+
+## The player's folders and the device's apps, the cursor on the folder [param at] when it is one: the folder opened,
+## which the carousel shows, or none once B goes back.
+func browse_folders(at := 0) -> GameFolder:
+	var asked := FoldersScreen.Asked.new(FoldersScreen.What.GAMES, folders.find(at))
+	while true:
+		var on := asked.folder.id if asked.folder else 0
+		asked = await _present(_folders_page, FoldersScreen.Shown.new(folders, library, on))
+		if asked == null:
+			break
+		match asked.what:
+			FoldersScreen.What.OPEN:
+				break
+			FoldersScreen.What.GAMES:
+				await _change_folder(asked.folder)
+			FoldersScreen.What.APPS:
+				await _open_apps()
+	_close()
+	return asked.folder if asked else null
+
+
+## What [param folder] holds and its name, until B, or until it is deleted.
+func edit_folder(folder: GameFolder) -> void:
+	await _change_folder(folder)
+	_close()
+
+
+func _change_folder(folder: GameFolder) -> void:
+	_folder_games.library = library
+	if await _present(_folder_games, folder):
+		folders.remove(folder)
+		_keep_folders()
+
+
+## The folders [param game] is put in and taken out of, until B.
+func put_in_folders(game: AndroidServices.Game) -> void:
+	await _present(_folders_page, FoldersScreen.Shown.new(folders, library, 0, game))
+	_close()
+
+
+## Every app of the device, until B; those put on the Android console meanwhile show there.
+func _open_apps() -> void:
+	_all_apps.on_ring = library.shelves.any(func(shelf: AndroidServices.Shelf) -> bool: return shelf.platform_id == AppsScreen.PLATFORM)
+	await _present(_all_apps)
+	if _all_apps.kept:
+		_edited(_all_apps.kept.library)
+		labels_found.emit(_all_apps.kept.art)
+
+
+func _keep_folders() -> void:
+	var kept := await android.keep_text(GameFolders.TEXT, folders.written())
+	if not kept.ok:
+		Diagnostics.trace("screens", "folders not kept (%s): %s" % [kept.code, kept.detail])
 
 
 ## [param emptied], a library a re-read left without games, shown; then "No console" until one is added.

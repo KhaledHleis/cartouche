@@ -8,6 +8,9 @@ extends SearchedRow
 ## The game at the centre changed.
 signal selection_changed(game: AndroidServices.Game)
 
+## At most this many times more games drawn than Cartouche's own spacing shows, each a picture of its own.
+const _MOST_WITHIN := 2.0
+
 @export var frame_origin := Vector3.ZERO
 
 ## Debug builds: turns per second of the selected game around its vertical axis, to see every side.
@@ -37,6 +40,11 @@ var random := RandomNumberGenerator.new()
 var _games: Array[AndroidServices.Game] = []
 var _models: Dictionary[String, PackedScene] = {}
 var _look := LabelLook.new()
+## The labels' looks of the platforms whose blanks are not drawn as the shelf's, by id: a folder mixes consoles.
+var _looks: Dictionary[String, LabelLook] = {}
+## How the player set the shelf, and what an app's tile is made of ([method take_look]).
+var _shelf_look := ShelfLook.new()
+var _finish := TileFinish.new()
 ## What the last [method _process] arranged: whether the row stood out of sight, where it scrolled, the labels' edits.
 var _arranged_out := false
 var _arranged_scroll := 0.0
@@ -145,6 +153,7 @@ func show_shelf(games: Array[AndroidServices.Game], selected: int, models: Dicti
 		look: LabelLook, slide := 0.0) -> void:
 	_models = models
 	_look = look
+	_looks.clear()
 	for place in _places:
 		for model: PackedScene in models.values():
 			place.use_model(model)
@@ -154,6 +163,23 @@ func show_shelf(games: Array[AndroidServices.Game], selected: int, models: Dicti
 	_downloads.clear()
 	set_process(true)
 	show_games(games, selected, slide)
+
+
+## Stands the games as [param shelf] says from now on, the apps' tiles made of [param finish]: before a shelf is shown,
+## or on the one shown, which follows with [method arrange]. It never arranges itself: the games here may be of the shelf
+## shown before, gone with their pictures.
+func take_look(shelf: ShelfLook, finish: TileFinish) -> void:
+	_shelf_look = shelf
+	_finish = finish
+	_title_tops.clear()
+	for place in _places:
+		place.take_look(shelf, finish)
+	_fit_width()
+
+
+## Draws the blanks of the games of each platform of [param looks] its own way, on a shelf mixing them.
+func use_label_looks(looks: Dictionary[String, LabelLook]) -> void:
+	_looks = looks
 
 
 ## Shows [param games] instead, at least one, on the same models: the shelf's games found by a
@@ -239,6 +265,11 @@ func stands_outside() -> bool:
 ## Whether the shelf has games; the other methods need one.
 func has_games() -> bool:
 	return not _games.is_empty()
+
+
+## Whether an Android app's tile stands in the row.
+func shows_tiles() -> bool:
+	return _games.any(func(game: AndroidServices.Game) -> bool: return game.platform_id == AppsScreen.PLATFORM)
 
 
 func selected_game() -> AndroidServices.Game:
@@ -403,7 +434,8 @@ func _show_image(place: ShelfPlace, game: AndroidServices.Game) -> bool:
 ## with its title; made-up artwork, never looked for, always has it. Its download's ring shows on it.
 func _draw_blank(place: ShelfPlace, game: AndroidServices.Game) -> void:
 	place.shown.ring(_download(game.id))
-	place.shown.draw_label(game.title if _look.demo_art or label_images.is_absent(game) else "", _look)
+	var look: LabelLook = _looks.get(game.platform_id, _look)
+	place.shown.draw_label(game.title if look.demo_art or label_images.is_absent(game) else "", look)
 
 
 func _show_ring(game_id: String) -> void:
@@ -561,7 +593,7 @@ func title_top() -> float:
 	var kept: Vector3 = _title_tops.get(model, Vector3(NAN, NAN, 0.0))
 	var instance := place.shown.instance if place and not place.shown.is_lent() else null
 	if Vector2(kept.x, kept.y) != frame and instance:
-		var layout := GamesLayout.new(ConsoleManifest.folder_of(model))
+		var layout := GamesLayout.new(ConsoleManifest.folder_of(model), _shelf_look)
 		var top := TitlePlace.top(TitlePlace.vertices(instance), layout.chosen,
 			camera.global_transform if camera else TitlePlace.CAMERA, CarouselLayout.FRAME, camera.fov if camera else 32.0)
 		kept = Vector3(frame.x, frame.y, ScreenLayout.of(frame).on_stage(Vector2(0.0, top)).y)
@@ -575,14 +607,18 @@ func _fit_width() -> void:
 	_within = MediaView.DRAWN_WITHIN
 	_level = ScreenLayout.at(get_viewport()).format.shelf_level
 	if camera and not _games.is_empty():
-		var side := GamesLayout.new(ConsoleManifest.folder_of(_models[_games[0].medium])).side.x
+		var plain := GamesLayout.new(ConsoleManifest.folder_of(_models[_games[0].medium]))
+		var side := GamesLayout.new(ConsoleManifest.folder_of(_models[_games[0].medium]), _shelf_look).side.x
 		var depth := camera.global_position.z - global_position.z
 		var layout := ScreenLayout.at(get_viewport())
 		var place_px := side * CarouselLayout.FRAME.y / (2.0 * depth * tan(deg_to_rad(camera.fov) / 2.0))
 		_within += layout.spare_width() / 2.0 / place_px
+		# Closer together than Cartouche stands them, more of them are in view: as many as reach as far.
+		_within *= clampf(plain.side.x / side, 1.0, _MOST_WITHIN)
 	Diagnostics.trace("carousel", "shelf drawn within %.2f places, %d games" % [_within, _games.size()])
 	while _places.size() < floori(2.0 * _within) + 1:
 		var place := ShelfPlace.new()
+		place.take_look(_shelf_look, _finish)
 		add_child(place)
 		_places.append(place)
 	if label_images:

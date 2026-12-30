@@ -62,6 +62,7 @@ Debug builds read arguments after `--` on a desktop (`$GODOT --path app -- --she
 | `--shelf=gba` | opens with that platform's console selected |
 | `--demo-games=N` | a made-up library of N games, kept apart from the user's (`DemoLibrary.kt`) |
 | `--demo-shelf=ps2` | puts every demo game on one console |
+| `--demo-apps` | desktop only: the Android console on the ring with every made-up app |
 | `--coming-consoles` | counts the consoles not fully supported yet as ready: on the demo ring, and addable |
 | `--turntable=T` | turns the selected game at T turns a second |
 | `--bench=scroll` | runs one measured scenario of `CarouselBench` (`scroll`, `enter`, `turn`, `launch`, `session`…) |

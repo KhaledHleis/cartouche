@@ -263,14 +263,15 @@ func reorder(order: Array[int]) -> void:
 
 ## [param places] steps towards [param direction] (-1 or 1) round the ring: from the last console, the first, and
 ## back. The console reached replaces the one left; a step during a swap starts the swap again.
-func step(direction: int, places := 1) -> void:
+func step(direction: int, places := 1, heard := true) -> void:
 	if _items.size() < 2:
 		return
 	_way = direction
 	_swap_s = 0.0
 	_position += direction * places
 	_turn.release()
-	Sounds.play(SoundEffects.Cue.CONSOLE)
+	if heard:
+		Sounds.play(SoundEffects.Cue.CONSOLE)
 	selection_changed.emit(selected_index())
 
 

@@ -1090,3 +1090,150 @@ msgstr "GLSL のフラグメントシェーダーではありません"
 
 msgid "This shader does not work on this device"
 msgstr "このシェーダーはこの端末では動きません"
+
+msgid "Folders and apps"
+msgstr "フォルダーとアプリ"
+
+msgid "Folders"
+msgstr "フォルダー"
+
+msgid "Look"
+msgstr "見た目"
+
+msgid "Put in a folder"
+msgstr "フォルダーに入れる"
+
+msgid "A folder holds games of any console, and apps"
+msgstr "どのゲーム機のゲームもアプリも入れられます"
+
+msgid "All apps"
+msgstr "すべてのアプリ"
+
+msgid "On this device"
+msgstr "このデバイス"
+
+msgid "New folder"
+msgstr "新しいフォルダー"
+
+msgid "Its name"
+msgstr "名前"
+
+msgid "Put in"
+msgstr "入れる"
+
+msgid "Take out"
+msgstr "取り出す"
+
+msgid "Rename"
+msgstr "名前を変更"
+
+msgid "Next console"
+msgstr "次のゲーム機"
+
+msgid "Delete the folder"
+msgstr "フォルダーを削除"
+
+msgid "All consoles"
+msgstr "すべてのゲーム機"
+
+msgid "Press again to delete the folder: its games stay in their consoles"
+msgstr "もう一度押すとフォルダーを削除します。ゲームは元のゲーム機に残ります"
+
+msgid "Put on the console"
+msgstr "ゲーム機に追加"
+
+msgid "Take off the console"
+msgstr "ゲーム機から外す"
+
+msgid "Every folder"
+msgstr "すべてのフォルダー"
+
+msgid "The look of this shelf could not be kept."
+msgstr "この棚の見た目を保存できませんでした。"
+
+msgid "Size"
+msgstr "大きさ"
+
+msgid "Spacing"
+msgstr "間隔"
+
+msgid "Material"
+msgstr "素材"
+
+msgid "Your own"
+msgstr "カスタム"
+
+msgid "Hue"
+msgstr "色相"
+
+msgid "Colour"
+msgstr "彩度"
+
+msgid "Brightness"
+msgstr "明るさ"
+
+msgid "Glossiness"
+msgstr "つや"
+
+msgid "Metal"
+msgstr "金属"
+
+msgid "Varnish"
+msgstr "ニス"
+
+msgid "Glow"
+msgstr "発光"
+
+msgid "Thickness"
+msgstr "厚み"
+
+msgid "Icon size"
+msgstr "アイコンの大きさ"
+
+msgid "Icon glossiness"
+msgstr "アイコンのつや"
+
+msgid "Icon varnish"
+msgstr "アイコンのニス"
+
+msgid "Plastic"
+msgstr "プラスチック"
+
+msgid "Matte"
+msgstr "マット"
+
+msgid "Piano black"
+msgstr "ピアノブラック"
+
+msgid "Steel"
+msgstr "スチール"
+
+msgid "Gold"
+msgstr "ゴールド"
+
+msgid "Copper"
+msgstr "銅"
+
+msgid "Candy"
+msgstr "キャンディ"
+
+msgid "Car paint"
+msgstr "カーペイント"
+
+msgid "Neon"
+msgstr "ネオン"
+
+msgid "{count} item"
+msgid_plural "{count} items"
+msgstr[0] "{count}件"
+
+msgid "{count} item in the folder"
+msgid_plural "{count} items in the folder"
+msgstr[0] "フォルダー内{count}件"
+
+msgid "{count} app on the device"
+msgid_plural "{count} apps on the device"
+msgstr[0] "このデバイスに{count}個のアプリ"
+
+msgid "Open"
+msgstr "開く"

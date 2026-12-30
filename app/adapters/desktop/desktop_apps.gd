@@ -40,6 +40,16 @@ var _own: Dictionary[String, String] = {}
 var _made := 0
 
 
+## The device's apps, as [method choose] takes them.
+func every() -> PackedStringArray:
+	return PackedStringArray(_APPS.keys().map(_component))
+
+
+## Whether the console holds anything.
+func is_used() -> bool:
+	return not _entries.is_empty()
+
+
 func installed(library: Dictionary) -> Dictionary:
 	var chosen: Array[String] = []
 	var shortcuts: Array[Dictionary] = []

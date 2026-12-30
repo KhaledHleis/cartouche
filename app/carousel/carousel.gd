@@ -37,6 +37,12 @@ extends Control
 ## console yet, "No console" climbs to the server's consoles the same way ([member ScreenFlow.climb]), B coming back to it.
 ## A console set up stands on the ring with no game yet: its games screen is empty, B and R1 + up still lead out.
 ##
+## L1 on the consoles screen opens the player's folders ([GameFolders]) and the device's apps ([FoldersScreen]). A folder
+## opened shows its games on the games screen, whatever their consoles, under its name: the console behind follows the
+## game in the middle, so that it launches as from its own shelf; no search, no L2 and R2, no boxes above. B goes back to
+## where it was opened: the folders, or the Android console's shelf, after whose apps the folders holding only apps
+## stand ([FolderTile]). L1 on a game puts it in folders. Select opens the sliders of the shelf shown ([LookPanel]).
+##
 ## In front of it, [ScreenFlow] shows the first launch's welcome and screens, and the screens adding a
 ## console while none has games; Y on the consoles screen or the games screen opens the settings over
 ## it. On the consoles screen, holding up turns the "+" ball above the console into a button
@@ -53,7 +59,7 @@ signal screen_changed(screen: Screen)
 ## added onto it.
 signal server_consoles_left(added: bool)
 
-enum Screen { CONSOLES, ENTERING, GAMES, LEAVING, PROPERTIES, CONSOLE_EDIT, ORDER, SHELF, SERVER, CLOSE_UP, GAME_CLOSE_UP }
+enum Screen { CONSOLES, ENTERING, GAMES, LEAVING, PROPERTIES, CONSOLE_EDIT, ORDER, SHELF, SERVER, CLOSE_UP, GAME_CLOSE_UP, LOOK }
 ## Who holds the presses, whatever the screen: the screens in front (and the start), the carousel, or the form adding
 ## a console, asked by the "+" (the screens not shown yet), coming in over the rail and the frame still in view,
 ## covering them, or given up (leaving, the consoles back once it is gone). Changed only by [method _cover],
@@ -89,6 +95,9 @@ const _SEARCH_LIFT_PX := 54.0
 ## Between the hint of the games chosen and the shelf's hints after it.
 const _CHOICE_GAP := 16.0
 const _BEHIND_FADE_S := 0.3
+## How far left the games stand while the sliders cover the right of the screen, in pixels, and how fast they go there.
+const _LOOK_ASIDE_PX := 330.0
+const _LOOK_S := 0.28
 
 var android: AndroidServices = Android
 ## Milliseconds since the start, as fingers are read: the engine's clock, a fake one in tests.
@@ -161,6 +170,17 @@ var _server := AndroidServices.ServerShelf.new():
 			games.append(game)
 ## The position of the box the shelf's title names, for the way its text slides.
 var _box_position := 0
+## How the player set the shelves, and the player's folders.
+var _looks := ShelfLooks.new()
+var _folders := GameFolders.new()
+## The folder whose games the games screen shows; none for a console's shelf.
+var _folder: GameFolder
+## The console it was opened on, and whether from its shelf rather than from the page of the folders.
+var _folder_home := ""
+var _folder_on_shelf := false
+## The game each folder was left on, by the folder's id.
+var _folder_positions: Dictionary[int, int] = {}
+var _aside: Tween
 ## Whether a server is paired: from either chip, its page comes first otherwise.
 var _paired := false
 ## Paired from the games' chip: the shelf of boxes opens once the server's games of the console are read.
@@ -182,6 +202,8 @@ var _heading_up := false
 @onready var _pill: GameTitlePill = %Pill
 @onready var _no_games: NoGames = %NoGames
 @onready var _games_logo: LogoView = %GamesLogo
+@onready var _folder_name: Label = %FolderName
+@onready var _look_panel: LookPanel = %LookPanel
 @onready var _title: Label = %Title
 @onready var _message: Label = %Message
 @onready var _message_timer: Timer = %MessageTimer
@@ -246,6 +268,13 @@ func _ready() -> void:
 	var started := Time.get_ticks_msec()
 	_screens.android = android
 	_screens.covering.connect(_on_screens_covering)
+	_looks = ShelfLooks.of(android.kept_text(ShelfLooks.TEXT))
+	_folders = GameFolders.of(android.kept_text(GameFolders.TEXT))
+	_screens.folders = _folders
+	_screens.picture_of = func(game: AndroidServices.Game) -> TileGrid.Picture:
+		return TileGrid.Picture.new(_art.path_of(game.id), game.title, _appearance.gel(game.platform_id))
+	_look_panel.moved.connect(_follow_look)
+	_look_panel.closed.connect(_close_look)
 	_screens.labels_found.connect(func(labels: Array[AndroidServices.Art]) -> void:
 		for art in labels:
 			_art.add(art)
@@ -575,6 +604,7 @@ func _process(delta: float) -> void:
 	# Read as the row rests, not as it passes games nor at each letter of a search.
 	var resting := (taken & CarouselState.Take.PICK) != 0
 	if resting and not _row_resting:
+		_follow_game()
 		_row.read_pick()
 		_read_next_labels()
 	_row_resting = resting
@@ -695,6 +725,12 @@ func _handle_input(event: InputEvent, moved: bool, switched := false) -> void:
 			_switch_console(_triggers.direction)
 		CarouselState.Command.SWITCH_SHELF:
 			_switch_shelf(_triggers.direction)
+		CarouselState.Command.FOLDERS:
+			_browse_folders()
+		CarouselState.Command.PUT_IN_FOLDERS:
+			_put_in_folders()
+		CarouselState.Command.LOOK:
+			_open_look()
 	get_viewport().set_input_as_handled()
 
 
@@ -758,7 +794,8 @@ func _front() -> CarouselState.Front:
 func _facts(moved: bool, switched := false) -> int:
 	return CarouselState.facts(_row.has_games(), _searched().is_open(), _searched().is_filtered(), moved, _direction.held,
 		_ways.holds(&"ui_up"), _add_ball.is_open, _shelves.size() > 1, Input.is_action_pressed(&"shelf_hold"),
-		not _served() or not _boxed_games().is_empty(), _states.chosen_count() > 0, not _shelves.is_empty(), switched)
+		not _served() or not _boxed_games().is_empty(), _states.chosen_count() > 0, not _shelves.is_empty(), switched,
+		_folder != null)
 
 
 ## Whether a finger acts on the carousel now: not on the search ribbon, nor on games where there are none.
@@ -768,7 +805,7 @@ func _touchable() -> bool:
 
 ## Whether the games row does not show the selected console's shelf yet.
 func _row_is_behind() -> bool:
-	return not _shelves.is_empty() and _row_platform != _shelves[_shelf].platform_id
+	return not _shelves.is_empty() and _row_platform != (_folder_key() if _folder else _shelves[_shelf].platform_id)
 
 
 ## The game left in the middle of the games screen is not new any more.
@@ -796,7 +833,11 @@ func _refresh_library(library: AndroidServices.Library) -> void:
 		_show_emptied(library)
 		return
 	var shown := _shelves[_shelf].platform_id if not _shelves.is_empty() else ""
-	if _screen in [Screen.GAMES, Screen.SHELF]:
+	if _folder:
+		_folder_positions[_folder.id] = _row.selected_index()
+		if _folder.shown(library).is_empty():
+			_forget_folder()
+	elif _screen in [Screen.GAMES, Screen.SHELF]:
 		_positions[shown] = _search.shown_position()
 	var middles: Dictionary[String, String] = {}
 	for shelf in _shelves:
@@ -970,7 +1011,9 @@ func _show_platform() -> void:
 func _use_platform() -> void:
 	var shelf := _shelves[_shelf]
 	_art_focus.start()
-	_stand(_appearance.animation_of(_platforms[shelf.platform_id], _medium_at(shelf, _positions[shelf.platform_id])))
+	var medium := _row.selected_game().medium if _folder and _row_platform == _folder_key() and _row.has_games() \
+		else _medium_at(shelf, _positions[shelf.platform_id])
+	_stand(_appearance.animation_of(_platforms[shelf.platform_id], medium))
 
 
 ## The launch animation from now on, still where the screen shown has it ([method _pose]).
@@ -989,6 +1032,10 @@ func _pose() -> StringName:
 ## animation of each of its media made now rather than on A; its games sliding in from [param slide] places before
 ## the selected one when given.
 func _show_shelf(slide := 0.0) -> void:
+	_folder_name.visible = _folder != null
+	if _folder:
+		_show_folder(slide)
+		return
 	var started := Time.get_ticks_usec()
 	var shelf := _shelves[_shelf]
 	_row_platform = shelf.platform_id
@@ -999,11 +1046,57 @@ func _show_shelf(slide := 0.0) -> void:
 	var console := _appearance.console_of(shelf.platform_id)
 	_games_logo.show_logo(LogoView.Slot.GAMES_TOP, ConsoleManifest.folder_of(console))
 	_title_position = _positions[shelf.platform_id]
-	_row.show_shelf(shelf.games, _positions[shelf.platform_id], models, _appearance.look(platform, _demo), slide)
-	_search.use_shelf(shelf.platform_id, shelf.games)
+	var games := shelf.games + _folder_tiles(shelf)
+	_positions[shelf.platform_id] = clampi(_positions[shelf.platform_id], 0, maxi(games.size() - 1, 0))
+	_row.take_look(_looks.shelf(shelf.platform_id), _looks.finish)
+	_row.show_shelf(games, _positions[shelf.platform_id], models, _appearance.look(platform, _demo), slide)
+	_search.use_shelf(shelf.platform_id, games)
 	if Diagnostics.enabled:
 		Diagnostics.trace("carousel", "shelf %s prepared in %.1f ms, %d label viewports alive, %d holding a blank" % [shelf.platform_id,
 			(Time.get_ticks_usec() - started) / 1000.0, LabelledModel.alive, LabelledModel.held_views])
+
+
+## The games of the folder opened, each on its own medium and its blank drawn as its own console's are; its name stands
+## where the console's logo does.
+func _show_folder(slide := 0.0) -> void:
+	_row_platform = _folder_key()
+	var games := _folder.shown(_screens.library)
+	var models: Dictionary[String, PackedScene] = {}
+	var label_looks: Dictionary[String, ShelfRow.LabelLook] = {}
+	for shelf in _shelves:
+		if games.any(func(game: AndroidServices.Game) -> bool: return game.platform_id == shelf.platform_id):
+			models.merge(_models_of(shelf))
+			label_looks[shelf.platform_id] = _appearance.look(_platforms[shelf.platform_id], _demo)
+	var left_at: int = _folder_positions.get(_folder.id, 0)
+	var at := clampi(left_at, 0, games.size() - 1)
+	_games_logo.show_logo(LogoView.Slot.GAMES_TOP, "")
+	_folder_name.text = _folder.name
+	_title_position = at
+	_row.take_look(_looks.shelf(ShelfLooks.FOLDERS), _looks.finish)
+	_row.show_shelf(games, at, models, label_looks[games[at].platform_id], slide)
+	_row.use_label_looks(label_looks)
+	_search.use_shelf("", games)
+	Diagnostics.trace("folders", "'%s' shows %d games of %d consoles" % [_folder.name, games.size(), label_looks.size()])
+
+
+## What the games row shows while a folder is open: no platform has this id.
+func _folder_key() -> String:
+	return "folder/%d" % _folder.id
+
+
+## The folders of apps standing after [param shelf]'s own, on the Android console alone, their icons made.
+func _folder_tiles(shelf: AndroidServices.Shelf) -> Array[AndroidServices.Game]:
+	var tiles: Array[AndroidServices.Game] = []
+	if shelf.platform_id != AppsScreen.PLATFORM or shelf.games.is_empty():
+		return tiles
+	for folder in _folders.of_apps(_screens.library):
+		var icons := PackedStringArray()
+		for app in folder.shown(_screens.library):
+			if _art.path_of(app.id):
+				icons.append(_art.path_of(app.id))
+		tiles.append(FolderTile.of(folder))
+		_art.add(FolderTile.art(folder, icons))
+	return tiles
 
 
 ## The shelf of the console stepped to, once the row stands still on it or as soon as something needs it,
@@ -1027,6 +1120,9 @@ func _enter() -> void:
 
 func _leave() -> void:
 	Sounds.play(SoundEffects.Cue.BACK)
+	if _folder:
+		_leave_folder()
+		return
 	_go(Screen.LEAVING)
 	_row.freeze()
 	_remember()
@@ -1036,6 +1132,137 @@ func _leave() -> void:
 	await _sequence.finished
 	_show_title()
 	_go(Screen.CONSOLES)
+
+
+## The player's folders and the device's apps, the cursor on the folder [param at] when it is one, then the folder
+## opened there, or the ring again.
+func _browse_folders(at := 0) -> void:
+	Sounds.play(SoundEffects.Cue.OPEN)
+	_cover()
+	# What is changed there leaves the ring on the same console.
+	_edited_platform = _shelves[_shelf].platform_id
+	var opened := await _screens.browse_folders(at)
+	_edited_platform = ""
+	if opened:
+		_folder_on_shelf = false
+		_open_folder(opened)
+		_fade_title(0.0, 0.0, 0.0)
+		_go(Screen.GAMES)
+	else:
+		# The folders standing on the Android console's shelf may have changed.
+		_row_platform = ""
+		_come_back()
+	_uncover()
+
+
+## The games of [param folder] on the games row, sliding in, from the ring or from the Android console's shelf.
+func _open_folder(folder: GameFolder) -> void:
+	_folder = folder
+	_folder_home = _shelves[_shelf].platform_id
+	_show_shelf(_SWITCH_SLIDE)
+	_follow_game()
+	_show_title()
+	_show_chip()
+
+
+## B in a folder: back to the shelf it was opened on, or to the page of the folders.
+func _leave_folder() -> void:
+	var left := _folder
+	_let_go()
+	_row.freeze()
+	_forget_folder()
+	if _folder_on_shelf:
+		_show_shelf(-_SWITCH_SLIDE)
+		_show_title()
+		_show_chip()
+		return
+	_cover()
+	_go(Screen.CONSOLES)
+	_browse_folders(left.id)
+
+
+## No folder is open any more, the console it was opened on selected again; its shelf is still to be shown.
+func _forget_folder() -> void:
+	_folder_positions[_folder.id] = _row.selected_index()
+	_folder = null
+	_row_platform = ""
+	_step_to(_folder_home)
+
+
+## In a folder, the console behind the games is the one of the game in the middle, still out of sight.
+func _follow_game() -> void:
+	if not _folder or not _row.has_games():
+		return
+	if _shelves[_shelf].platform_id == _row.selected_game().platform_id:
+		_use_platform()
+	else:
+		_step_to(_row.selected_game().platform_id)
+
+
+## The console of [param platform_id] selected on the ring, unheard; nothing when it is not on it.
+func _step_to(platform_id: String) -> void:
+	var at := _shelves.find_custom(func(shelf: AndroidServices.Shelf) -> bool: return shelf.platform_id == platform_id)
+	if at >= 0 and at != _shelf:
+		_consoles.step(1, posmod(at - _shelf, _shelves.size()), false)
+
+
+## L1 on a game: the folders it is in, to put it in others or take it out; on a folder's own tile, what that one holds.
+func _put_in_folders() -> void:
+	Sounds.play(SoundEffects.Cue.OPEN)
+	var game := _row.selected_game()
+	_remember()
+	_cover()
+	_hints_arrived()
+	if FolderTile.is_one(game):
+		await _screens.edit_folder(_folders.find(FolderTile.folder_of(game)))
+	else:
+		await _screens.put_in_folders(game)
+	# The shelf shown may hold one game less, or one folder more.
+	if _folder:
+		_folder_positions[_folder.id] = _row.selected_index()
+		if _folder.shown(_screens.library).is_empty():
+			_forget_folder()
+			_row_platform = ""
+	_show_shelf()
+	_uncover()
+	_show_title()
+
+
+## The sliders of the shelf shown, the games standing aside for them.
+func _open_look() -> void:
+	Sounds.play(SoundEffects.Cue.PROPERTIES)
+	_row.freeze()
+	_art_progress.hide()
+	_hints_arrived()
+	_go(Screen.LOOK)
+	_focus.gel = _selected_gel()
+	_fade_games_texts(0.0)
+	var id := ShelfLooks.FOLDERS if _folder else _shelves[_shelf].platform_id
+	var named := tr("Every folder") if _folder else _platforms[id].name
+	_look_panel.open(named, _looks.shelf(id), _looks.finish if _row.shows_tiles() else null)
+	_stand_aside(-_world_height(_LOOK_ASIDE_PX, _row))
+
+
+## The row as the sliders have it now.
+func _follow_look() -> void:
+	_row.take_look(_looks.shelf(ShelfLooks.FOLDERS if _folder else _shelves[_shelf].platform_id), _looks.finish)
+	_row.arrange()
+
+
+func _close_look() -> void:
+	_stand_aside(0.0)
+	_fade_games_texts(1.0)
+	_go(Screen.GAMES)
+	_show_title()
+	var kept := await android.keep_text(ShelfLooks.TEXT, _looks.written())
+	if not kept.ok:
+		Diagnostics.trace("looks", "not kept (%s): %s" % [kept.code, kept.detail])
+		_show_message(tr("The look of this shelf could not be kept."))
+
+
+func _stand_aside(x: float) -> void:
+	_aside = Motion.restart(self, _aside).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_aside.tween_property(_row, ^"position:x", x, _LOOK_S)
 
 
 ## Straight to the games of the console [param places] before (negative) or after on the ring: it swaps behind the
@@ -1114,7 +1341,7 @@ func _shelf_places(way: int) -> int:
 
 ## L2 and R2 beside the console's logo while they lead to another console: on the games screen, any; on the shelf, one with boxes.
 func _show_switches() -> void:
-	var shown := _shown and _screen in [Screen.GAMES, Screen.SHELF] and not _searched().is_open() and (
+	var shown := _shown and not _folder and _screen in [Screen.GAMES, Screen.SHELF] and not _searched().is_open() and (
 		_shelf_places(1) != 0 if _screen == Screen.SHELF else _shelves.size() > 1)
 	_switches.show_them(shown)
 	if not shown:
@@ -1139,7 +1366,7 @@ func _show_title() -> void:
 	# A console with no game yet: no title, and none of the hints that act on a game.
 	var empty := not _row.has_games()
 	_pill.visible = not empty
-	for hint: StringName in [&"Edit", &"SearchHint", &"GameCloseUpHint"]:
+	for hint: StringName in [&"Edit", &"SearchHint", &"GameCloseUpHint", &"GameFoldersHint", &"LookHint"]:
 		(_games_hints.get_node(NodePath(hint)) as CanvasItem).visible = not empty
 	if empty:
 		_clear_hint.visible = false
@@ -1154,6 +1381,18 @@ func _show_title() -> void:
 	Diagnostics.trace("carousel", "pill top=%.2f medium=%s" % [top, _row.selected_game().medium])
 	_clear_hint.visible = _search.is_filtered()
 	_random_hint.visible = _row.has_pick()
+	(_games_hints.get_node(^"SearchHint") as CanvasItem).visible = _folder == null
+	_fit_hints()
+
+
+## A narrow screen, or a language with longer words, has no room for every hint of the games: those told elsewhere or
+## found by chance go first. Their buttons still work.
+func _fit_hints() -> void:
+	var room := get_viewport().get_visible_rect().size.x - 2.0 * StudioTokens.HINTS.position.x
+	for hint: StringName in [&"RandomHint", &"GameCloseUpHint", &"SearchHint"]:
+		if _games_hints.get_combined_minimum_size().x <= room:
+			return
+		(_games_hints.get_node(NodePath(hint)) as CanvasItem).visible = false
 
 
 func _go(screen_to: Screen) -> void:
@@ -1162,7 +1401,7 @@ func _go(screen_to: Screen) -> void:
 	_toss.finish()
 	_show_waiting_shelf()
 	_games_logo.visible = CarouselState.front(screen_to) == CarouselState.Front.GAMES
-	var games := screen_to == Screen.GAMES and _screen != Screen.PROPERTIES
+	var games := screen_to == Screen.GAMES and _screen not in [Screen.PROPERTIES, Screen.LOOK]
 	var from := _screen
 	_screen = screen_to
 	if screen_to != Screen.GAMES:
@@ -1194,8 +1433,15 @@ func _go(screen_to: Screen) -> void:
 
 
 func _launch() -> void:
-	Sounds.play(SoundEffects.Cue.LAUNCH)
 	var game := _row.selected_game()
+	if FolderTile.is_one(game):
+		Sounds.play(SoundEffects.Cue.SELECT)
+		_remember()
+		_folder_on_shelf = true
+		_open_folder(_folders.find(FolderTile.folder_of(game)))
+		return
+	Sounds.play(SoundEffects.Cue.LAUNCH)
+	_follow_game()
 	# The launch fades the hints from there and gives them back whole.
 	_hints_arrived()
 	_switches.arrive()
@@ -1213,8 +1459,15 @@ func _remember() -> void:
 		_show_shelf()
 	if _shelves.is_empty() or not _row.has_games():
 		return
-	_positions[_shelves[_shelf].platform_id] = _search.shown_position()
-	var result := await android.select_game(_row.selected_game())
+	var game := _row.selected_game()
+	if _folder:
+		_folder_positions[_folder.id] = _row.selected_index()
+	else:
+		_positions[_shelves[_shelf].platform_id] = _search.shown_position()
+	# A folder is no game to come back to, and one looked through leaves the consoles as they were.
+	if FolderTile.is_one(game) or (_folder and not _game_launch.is_busy()):
+		return
+	var result := await android.select_game(game)
 	if not result.ok:
 		Diagnostics.trace("carousel", "selection not saved (%s): %s" % [result.code, result.detail])
 
@@ -1273,7 +1526,8 @@ func _on_consoles_selection_changed(index: int) -> void:
 	_rail.go_to(_consoles.target())
 	_shelf = index
 	_use_platform()
-	_row_platform = ""
+	if not _folder:
+		_row_platform = ""
 	Diagnostics.trace("carousel", "platform %s" % _shelves[_shelf].platform_id)
 
 
@@ -1516,7 +1770,7 @@ func _on_new_server_changed() -> void:
 ## boxes can open on the games screen, the search closed: the server holding games of the console, or none paired yet;
 ## never with the screens flow in front.
 func _show_chip() -> void:
-	var to_boxes := _screen == Screen.GAMES and not _search.is_open() and (not _served() or not _boxed_games().is_empty())
+	var to_boxes := _screen == Screen.GAMES and not _folder and not _search.is_open() and (not _served() or not _boxed_games().is_empty())
 	_shelf_chip.visible = _shown and (_screen == Screen.CONSOLES or to_boxes)
 	_shelf_chip.consoles = _screen == Screen.CONSOLES
 	if _shelf_chip.consoles:
@@ -1881,6 +2135,10 @@ func _on_box_search_opened(open: bool) -> void:
 
 
 func _open_properties() -> void:
+	if FolderTile.is_one(_row.selected_game()):
+		_put_in_folders()
+		return
+	_follow_game()
 	# They would take no press but B until the answer B let go comes.
 	if _properties.awaits_answer():
 		Diagnostics.trace("carousel", "properties refused: an answer let go is still awaited")
@@ -2025,6 +2283,7 @@ func _place_console(library: AndroidServices.Library, platform_id: String) -> bo
 
 func _on_screens_library_edited(library: AndroidServices.Library) -> void:
 	_art.keep_only(library.games)
+	_folder = null
 	# Edited from the ring, the ring stays on the console edited, unless it was removed.
 	_show_library(library, _edited_platform)
 	# Shown again from the start, the carousel is back on the consoles screen.
@@ -2044,4 +2303,5 @@ func _on_message_timer_timeout() -> void:
 func _on_art_focus_timeout() -> void:
 	_show_waiting_shelf()
 	if _row.has_games():
-		android.art_focus(_row.games_around(CarouselLayout.REACH))
+		android.art_focus(_row.games_around(CarouselLayout.REACH).filter(func(game: AndroidServices.Game) -> bool:
+			return not FolderTile.is_one(game)))

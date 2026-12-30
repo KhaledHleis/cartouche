@@ -38,11 +38,14 @@ func test_the_bounded_pool_matches_the_whole_ring_including_small_shelves_and_la
 				farther = absf(d)
 
 
+## But for the one posed much smaller than its kind, whose neighbours are nearer.
 func test_a_medium_stands_in_the_row_as_the_others_of_its_kind_whatever_its_name() -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/carousel/appearance.json"))
 	var kind_media: Dictionary = data["kind_media"]
 	var found := MediumManifest.found()
 	for medium in found:
+		if medium == "app_tile":
+			continue
 		var own := GamesLayout.new(medium)
 		var kind_medium: String = kind_media[found[medium].media]
 		var kind := GamesLayout.new(kind_medium)
@@ -59,3 +62,27 @@ func test_the_games_ring_shows_small_shelves_once_and_wraps_both_ways() -> void:
 	assert_array(GamesLayout.offsets(2, 0.0).keys()).contains_exactly_in_any_order([0, 1])
 	assert_float(GamesLayout.offsets(5, 4.0)[0]).is_equal(1.0)
 	assert_float(GamesLayout.offsets(5, 0.0)[4]).is_equal(-1.0)
+
+
+func test_a_shelf_made_bigger_grows_its_games_and_their_places_and_one_spread_only_its_places() -> void:
+	for medium in MediumManifest.found():
+		var plain := GamesLayout.new(medium)
+		var look := ShelfLook.new()
+		look.size = 1.5
+		var bigger := GamesLayout.new(medium, look)
+		assert_float(bigger.side_size).is_equal_approx(plain.side_size * 1.5, 1e-4)
+		assert_float(bigger.chosen.basis.get_scale().x).is_equal_approx(plain.chosen.basis.get_scale().x * 1.5, 1e-4)
+		assert_float(bigger.side.x).is_greater(plain.side.x)
+		look.size = 1.0
+		look.spacing = 2.0
+		var spread := GamesLayout.new(medium, look)
+		assert_float(spread.side_size).is_equal_approx(plain.side_size, 1e-4)
+		assert_float(spread.side.x).is_greater(plain.side.x)
+
+
+func test_the_games_of_a_folder_stand_at_the_same_places_whatever_their_media() -> void:
+	var look := ShelfLook.new()
+	look.mixed = true
+	var side := GamesLayout.new("ps2_dvd", look).side
+	for medium in MediumManifest.found():
+		assert_vector(GamesLayout.new(medium, look).side).is_equal(side)

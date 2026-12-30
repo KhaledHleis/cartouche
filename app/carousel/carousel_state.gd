@@ -25,10 +25,10 @@ enum Take { PRESS = 1, FINGER = 2, LIBRARY = 4, CONSOLE_STICK = 8, PICK = 16, SH
 ## held (the stick or the D-pad), the "+" ball is open, there are several consoles, the shelf's button (R1) is held,
 ## the shelf of boxes can open (the server has games of the console, or none is paired yet: its page opens first),
 ## games of the shelf are chosen, a console stands on the ring (one with no game yet too), the event pressed L2 or R2
-## (a trigger once past its dead zone, not each move of it).
+## (a trigger once past its dead zone, not each move of it), the games are those of one of the player's folders.
 enum Fact {
 	HAS_GAMES = 1, RIBBON_OPEN = 2, FILTERED = 4, MOVED = 8, HELD = 16, UP_HELD = 32, BALL_OPEN = 64, SEVERAL = 128,
-	SHELF_HELD = 256, ON_SERVER = 512, CHOSEN = 1024, ON_RING = 2048, SWITCHED = 4096,
+	SHELF_HELD = 256, ON_SERVER = 512, CHOSEN = 1024, ON_RING = 2048, SWITCHED = 4096, IN_FOLDER = 8192,
 }
 ## What a press means on the carousel.
 enum Command {
@@ -36,6 +36,7 @@ enum Command {
 	HOLD_ROW, RELEASE_ROW, LAUNCH, TOSS, OPEN_SEARCH, CLEAR_FILTER, LEAVE, PROPERTIES, OPEN_SHELF, HOLD_BOXES,
 	RELEASE_BOXES, LEAVE_SHELF, FETCH, CHOOSE, USE_CHOICE, CLEAR_CHOICE, OPEN_SERVER, STEP_SERVER, LEAVE_SERVER,
 	ADD_FROM_SERVER, CLOSE_UP, LEAVE_CLOSE_UP, SWITCH_CONSOLE, SWITCH_SHELF,
+	FOLDERS, PUT_IN_FOLDERS, LOOK,
 }
 
 ## A game launched or in the air.
@@ -52,6 +53,7 @@ const _FRONT: Dictionary[Carousel.Screen, Front] = {
 	Carousel.Screen.SERVER: Front.SERVER,
 	Carousel.Screen.CLOSE_UP: Front.GAMES,
 	Carousel.Screen.GAME_CLOSE_UP: Front.GAMES,
+	Carousel.Screen.LOOK: Front.GAMES,
 }
 ## Per screen, what the carousel takes itself. Elsewhere the properties (but for the finger turning the game), the edit
 ## form or the ring read the presses, or the animation into or out of a console plays. A library read again waits for
@@ -68,6 +70,7 @@ const _TAKES: Dictionary[Carousel.Screen, int] = {
 	Carousel.Screen.SERVER: Take.PRESS | Take.REST,
 	Carousel.Screen.CLOSE_UP: Take.PRESS | Take.FINGER | Take.REST,
 	Carousel.Screen.GAME_CLOSE_UP: Take.PRESS | Take.FINGER | Take.REST,
+	Carousel.Screen.LOOK: Take.REST,
 }
 ## What is taken whoever holds the presses, and what also is while the carousel holds them.
 const _WHOEVER := Take.SHELF | Take.REST
@@ -93,10 +96,10 @@ const _STOPPED_BY: Dictionary[Take, int] = {
 ## The screens that may follow each screen: [method Carousel._go] goes nowhere else.
 const _NEXT: Dictionary[Carousel.Screen, Array] = {
 	Carousel.Screen.CONSOLES: [Carousel.Screen.ENTERING, Carousel.Screen.CONSOLE_EDIT, Carousel.Screen.ORDER,
-		Carousel.Screen.SERVER],
+		Carousel.Screen.SERVER, Carousel.Screen.GAMES],
 	Carousel.Screen.ENTERING: [Carousel.Screen.GAMES],
 	Carousel.Screen.GAMES: [Carousel.Screen.LEAVING, Carousel.Screen.PROPERTIES, Carousel.Screen.CONSOLES, Carousel.Screen.SHELF,
-		Carousel.Screen.GAME_CLOSE_UP],
+		Carousel.Screen.GAME_CLOSE_UP, Carousel.Screen.LOOK],
 	Carousel.Screen.LEAVING: [Carousel.Screen.CONSOLES],
 	Carousel.Screen.PROPERTIES: [Carousel.Screen.GAMES],
 	Carousel.Screen.CONSOLE_EDIT: [Carousel.Screen.CONSOLES],
@@ -105,6 +108,7 @@ const _NEXT: Dictionary[Carousel.Screen, Array] = {
 	Carousel.Screen.SERVER: [Carousel.Screen.CONSOLES],
 	Carousel.Screen.CLOSE_UP: [Carousel.Screen.SHELF],
 	Carousel.Screen.GAME_CLOSE_UP: [Carousel.Screen.GAMES],
+	Carousel.Screen.LOOK: [Carousel.Screen.GAMES],
 }
 
 
@@ -121,12 +125,12 @@ static func busy(launching: bool, tossing: bool, searching: bool, row_gliding: b
 ## What [method command] needs to know, as flags of [enum Fact], in its order.
 static func facts(has_games: bool, ribbon_open: bool, filtered: bool, moved: bool, held: bool, up_held: bool,
 		ball_open: bool, several: bool, shelf_held: bool, on_server: bool, chosen: bool, on_ring: bool,
-		switched: bool) -> int:
+		switched: bool, in_folder := false) -> int:
 	return int(has_games) * Fact.HAS_GAMES | int(ribbon_open) * Fact.RIBBON_OPEN | int(filtered) * Fact.FILTERED \
 		| int(moved) * Fact.MOVED | int(held) * Fact.HELD | int(up_held) * Fact.UP_HELD \
 		| int(ball_open) * Fact.BALL_OPEN | int(several) * Fact.SEVERAL | int(shelf_held) * Fact.SHELF_HELD \
 		| int(on_server) * Fact.ON_SERVER | int(chosen) * Fact.CHOSEN | int(on_ring) * Fact.ON_RING \
-		| int(switched) * Fact.SWITCHED
+		| int(switched) * Fact.SWITCHED | int(in_folder) * Fact.IN_FOLDER
 
 
 ## What the carousel takes on [param screen] while [param holder] holds the presses and [param under_way] goes on, as
@@ -192,6 +196,8 @@ static func _on_consoles(known: int, event: InputEvent) -> Command:
 		return Command.OPEN_BALL if (known & Fact.UP_HELD) != 0 else Command.CLOSE_BALL
 	if event.is_action_pressed(&"open_properties"):
 		return Command.EDIT_CONSOLE
+	if event.is_action_pressed(&"open_folders"):
+		return Command.FOLDERS
 	if event.is_action_pressed(&"ui_down") and (known & Fact.SEVERAL) != 0:
 		return Command.ORDER
 	if event.is_action_pressed(&"ui_accept"):
@@ -200,6 +206,10 @@ static func _on_consoles(known: int, event: InputEvent) -> Command:
 
 
 static func _on_games(known: int, event: InputEvent) -> Command:
+	# A folder's games are no console's shelf: none to switch to, no server's boxes above, no search.
+	if (known & Fact.IN_FOLDER) != 0 and ((known & Fact.SWITCHED) != 0 or event.is_action(&"ui_down")
+			or ((known & Fact.SHELF_HELD) != 0 and event.is_action(&"ui_up"))):
+		return Command.NONE
 	# L2 and R2 go straight to the games of the console before or after on the ring, with games or none yet.
 	if (known & Fact.SWITCHED) != 0 and event.is_pressed():
 		return Command.SWITCH_CONSOLE if (known & Fact.SEVERAL) != 0 else Command.NONE
@@ -224,6 +234,10 @@ static func _on_games(known: int, event: InputEvent) -> Command:
 		return Command.CLEAR_FILTER if (known & Fact.FILTERED) != 0 else Command.LEAVE
 	if event.is_action_pressed(&"open_properties"):
 		return Command.PROPERTIES
+	if event.is_action_pressed(&"open_folders"):
+		return Command.PUT_IN_FOLDERS
+	if event.is_action_pressed(&"open_look"):
+		return Command.LOOK
 	if event.is_action_pressed(&"box_close_up"):
 		return Command.CLOSE_UP
 	return Command.NONE

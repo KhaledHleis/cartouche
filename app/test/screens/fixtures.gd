@@ -451,6 +451,8 @@ class NewDevice extends CarouselFixtures.Scripted:
 	## The player's shaders, as kept, how many times they were, and the text of the shader picked or in the gallery.
 	var shaders := ""
 	var shaders_kept := 0
+	## The looks of the shelves and the folders, as kept ([method AndroidServices.keep_text]).
+	var texts: Dictionary[StringName, String] = {}
 	var shader_text := "uniform float u_time;\nuniform float u_glow; // default 0.5 (0 to 1)\n" \
 		+ "void main() { gl_FragColor = vec4(u_glow * u_time); }"
 	## The two settings of the server's games, as stored.
@@ -570,6 +572,14 @@ class NewDevice extends CarouselFixtures.Scripted:
 			shaders = text
 			shaders_kept += 1
 		return AndroidServices.Result.new(answer)
+
+	func kept_text(named: StringName) -> String:
+		return texts.get(named, "")
+
+	func keep_text(named: StringName, text: String) -> AndroidServices.Result:
+		await _frames(1)
+		texts[named] = text
+		return AndroidServices.Result.new({"ok": true})
 
 	func pick_shader() -> AndroidServices.ShaderText:
 		return AndroidServices.ShaderText.new((await _answer(Request.PICK_SHADER)).merged({"name": "Lamp", "source": shader_text}))

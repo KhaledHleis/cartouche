@@ -36,6 +36,7 @@ import app.cartouche.android.server.SaveTarget
 import app.cartouche.android.server.ServerBridge
 import app.cartouche.android.shaders.ShaderGallery
 import app.cartouche.android.shaders.ShaderStore
+import app.cartouche.android.shaders.ShellText
 import app.cartouche.android.shaders.pickedShader
 import app.cartouche.android.storage.FactsStore
 import app.cartouche.android.storage.Folders
@@ -131,6 +132,7 @@ public class CartouchePlugin internal constructor(godot: Godot, private val thre
     private val pendingPicture = pendingPicker()
     private val pendingShader = pendingPicker()
     private val shaderStore by lazy { ShaderStore(File(context.filesDir, "shaders.json")) }
+    private val shellTexts by lazy { ShellText.entries.associateWith { ShaderStore(File(context.filesDir, it.file)) } }
     private val shaderGallery by lazy { ShaderGallery(JavaHttp("Cartouche")) }
 
     /** A folder picked for an emulator's saves, or for the saves beside a console's games: its emulator, and the console. */
@@ -414,6 +416,17 @@ public class CartouchePlugin internal constructor(godot: Godot, private val thre
     @UsedByGodot
     public fun keepShaders(requestId: Int, text: String): Unit = onLibrary(requestId) {
         shaderStore.keep(text).mapLeft { it.failed }.bind()
+        Payload.NONE
+    }
+
+    /** The text [name] ([ShellText]) as [keepText] was given it, at once: the first frame may be laid out by it. */
+    @UsedByGodot
+    public fun keptText(name: String): String = ShellText.of(name).fold({ "" }) { shellTexts.getValue(it).text() }
+
+    @UsedByGodot
+    public fun keepText(requestId: Int, name: String, text: String): Unit = onLibrary(requestId) {
+        val kept = ShellText.of(name).getOrElse { raise(invalid("no text is named $name")) }
+        shellTexts.getValue(kept).keep(text).mapLeft { it.failed }.bind()
         Payload.NONE
     }
 
@@ -849,6 +862,16 @@ public class CartouchePlugin internal constructor(godot: Godot, private val thre
                 val (installed, icons) = read.mapLeft(::unexpected).bind()
                 payload(apps.offered(installed, icons))
             }
+        }
+    }
+
+    /** Opens the app [component] ([Sent.InstalledApp]) as the home screen does, on the Android console or not. */
+    @UsedByGodot
+    public fun openApp(requestId: Int, component: String): Unit = onActivity(requestId) { act ->
+        answering(requestId) {
+            val intent = apps.launchOf(component).flatMap { launch -> launcher.checkApp(launch).mapLeft { it.failed } }.bind()
+            onMain { launcher.start(act, intent) }.mapLeft { it.failed }.bind()
+            Payload.NONE
         }
     }
 

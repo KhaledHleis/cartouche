@@ -18,6 +18,9 @@ static var style := &"xbox"
 static func mark(button: StringName) -> String:
 	if button == &"stick":
 		return "◎"
+	# Whole, the word would not fit its key.
+	if button == &"select":
+		return "SEL"
 	return _SHAPES[button] if style == &"playstation" and button in _SHAPES else String(button).to_upper()
 
 

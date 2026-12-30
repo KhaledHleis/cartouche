@@ -404,7 +404,11 @@ func test_inv_20_whatever_is_pressed_and_when_the_properties_settle_on_one_whole
 			# The images read first, as each frame of a person's press would find them.
 			await Fixtures.wait(self, func() -> bool:
 				return properties._chooser._reader.is_idle() and properties._chooser._picture_reader.is_idle())
-			await Fixtures.joypad(self, presses[random.randi() % presses.size()])
+			var pressed := presses[random.randi() % presses.size()]
+			# On the games themselves, L1 opens the folders, another page: here it is the properties' own.
+			if pressed == JOY_BUTTON_LEFT_SHOULDER and properties._step == DiscProperties.Step.CLOSED:
+				pressed = JOY_BUTTON_B
+			await Fixtures.joypad(self, pressed)
 			for frame in random.randi_range(0, 8):
 				await await_idle_frame()
 		await Fixtures.settled(self, carousel)

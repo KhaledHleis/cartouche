@@ -9,10 +9,12 @@ import app.cartouche.android.art.FoundArt
 import app.cartouche.android.art.LabelChoices
 import app.cartouche.android.failed
 import app.cartouche.android.invalid
+import app.cartouche.android.launch.LaunchFailure
 import app.cartouche.android.library.LibraryService
 import app.cartouche.android.sent
 import app.cartouche.android.trace
 import app.cartouche.core.launch.Component
+import app.cartouche.core.launch.RunningInstance
 import app.cartouche.core.library.AppEntry
 import app.cartouche.core.library.ArtSource
 import app.cartouche.core.library.Game
@@ -22,6 +24,8 @@ import app.cartouche.core.library.apps
 import app.cartouche.core.library.withApps
 import app.cartouche.core.library.withShortcut
 import app.cartouche.core.library.withoutApp
+import app.cartouche.core.platforms.Launch
+import app.cartouche.core.platforms.LaunchError
 import arrow.core.Either
 import arrow.core.Option
 import arrow.core.Some
@@ -75,6 +79,12 @@ internal class AppsConsole(private val library: LibraryService, private val stor
         library.changeApps { withApps(chosen) }.mapLeft { it.failed }.bind()
         trace("apps") { "${chosen.size} apps on the console" }
         library.library().apps.forEach { (game, app) -> if (store.stored(game.id).isNone()) iconOf(game, app) }
+    }
+
+    /** How the app [component] opens, from the device's apps, on the console or not. */
+    fun launchOf(component: String): Either<Failed, Launch> = either {
+        val spec = AppEntry.app(componentOf(component).bind()).launch()
+        Launch(spec.mapLeft { LaunchFailure.Rejected(LaunchError.InvalidTemplate(it)).failed }.bind(), RunningInstance.KEEP)
     }
 
     /** The shortcut [id], or a new one when none, named [name], opening [component] with [arguments] ([withShortcut]). */

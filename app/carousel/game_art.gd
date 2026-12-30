@@ -92,6 +92,11 @@ func has_art(game: AndroidServices.Game) -> bool:
 	return game.id in _art
 
 
+## The file of the image stored for [param game_id], empty for none.
+func path_of(game_id: String) -> String:
+	return _art[game_id].path if game_id in _art else ""
+
+
 func has_texture(game: AndroidServices.Game) -> bool:
 	return game.id in _textures
 

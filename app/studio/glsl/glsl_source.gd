@@ -62,6 +62,8 @@ class Knob:
 	var high := 1.0
 	var step := 0.01
 	var start := 0.5
+	## Written after its value: a unit.
+	var unit := ""
 
 	## [param value] held to the slider.
 	func held(value: float) -> float:
@@ -69,7 +71,17 @@ class Knob:
 
 	## [param value] as the slider writes it.
 	func written(value: float) -> String:
-		return String.num(value, clampi(ceili(-log(step) / log(10.0) - 0.001), 0, 4))
+		return String.num(value, clampi(ceili(-log(step) / log(10.0) - 0.001), 0, 4)) + unit
+
+	## A slider along [param range_of]: its lowest, its highest, its step and its start.
+	static func along(range_of: Vector4, written_after := "") -> Knob:
+		var knob := Knob.new()
+		knob.low = range_of.x
+		knob.high = range_of.y
+		knob.step = range_of.z
+		knob.start = range_of.w
+		knob.unit = written_after
+		return knob
 
 
 class Slot:

@@ -4,6 +4,8 @@ extends RefCounted
 ## The games row's poses in the fitted frame. MediaView owns the arc and pose interpolation.
 
 const FILE := "res://data/media_poses.json"
+## Where a neighbour stands on a shelf mixing discs and cartridges, the same for all.
+const _MIXED_SIDE := Vector2(1.15, -0.02)
 
 static var _poses: Dictionary = {}
 
@@ -51,7 +53,7 @@ static func forget() -> void:
 	_poses.clear()
 
 
-func _init(medium: String) -> void:
+func _init(medium: String, look := ShelfLook.new()) -> void:
 	if _poses.is_empty():
 		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FILE))
 		_poses = data["media"]
@@ -61,9 +63,21 @@ func _init(medium: String) -> void:
 	var angles: Array = pose["rotation"]
 	var position: Array = pose["position"]
 	chosen = Transform3D(Basis.from_euler(_vector(angles) * PI / 180.0).scaled(Vector3.ONE * size), _vector(position))
-	side = Vector2(1.25, 0.02) if cart else Vector2(0.96, -0.25)
+	side = _MIXED_SIDE if look.mixed else Vector2(1.25, 0.02) if cart else Vector2(0.96, -0.25)
+	# A medium much smaller than the others of its kind has its neighbours nearer: its share of their place.
+	var nearer: float = pose.get("nearer", 1.0)
 	# Neighbours are a share of the chosen one: a medium posed smaller stands smaller beside it too.
 	side_size = (0.7765 if cart else 0.7179) * size
+	_take(look, 1.0 if look.mixed else nearer)
+
+
+## Stands the games as the player set their shelf ([ShelfLook]): bigger, their neighbours go as much further, along the
+## same arc.
+func _take(look: ShelfLook, nearer: float) -> void:
+	chosen.basis = chosen.basis.scaled(Vector3.ONE * look.size)
+	side_size *= look.size
+	var further := look.size * look.spacing * nearer
+	side = Vector2(side.x * further, chosen.origin.y + (side.y - chosen.origin.y) * further * minf(further, 1.0))
 
 
 static func _vector(xyz: Array) -> Vector3:

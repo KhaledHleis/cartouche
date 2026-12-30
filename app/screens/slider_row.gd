@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 class_name SliderRow
 extends Control
-## One slider of the player's own shader ([ShaderTuneScreen]): its name, a track filled up to where it stands, its value.
+## One slider of a page of them ([ShaderTuneScreen], [LookPanel]): its name, a track filled up to where it stands, its value.
 ## Left and right move it a step ([method push]); a finger on the track puts it where it is.
 
 signal moved(value: float)
@@ -61,6 +61,12 @@ func push(way: int) -> void:
 	# A fine slider takes several of its steps at once.
 	var steps := maxf(1.0, roundf((knob.high - knob.low) / _PRESSES / knob.step))
 	_go(value + way * steps * knob.step)
+
+
+## Stands it at [param at], told to nobody: what it moves was changed elsewhere.
+func stand(at: float) -> void:
+	value = at
+	queue_redraw()
 
 
 ## What it stands at, as shown.

@@ -310,6 +310,11 @@ func installedApps(_id: int) -> String:
 	return JSON.stringify(_apps.installed(_standing()))
 
 
+## Nothing opens here: an app the device has answers as if it did.
+func openApp(_id: int, component: String) -> String:
+	return JSON.stringify({"ok": true} if component in _apps.every() else {"ok": false, "code": AndroidServices.Result.NOT_INSTALLED})
+
+
 func chooseApps(_id: int, components: PackedStringArray) -> String:
 	return JSON.stringify(_apps.choose(_standing(), components))
 
@@ -573,6 +578,20 @@ func keepShaders(_id: int, text: String) -> String:
 	return JSON.stringify({"ok": true})
 
 
+## Kept in the run's own data, as the plugin keeps them.
+func keptText(name: String) -> String:
+	var path := "user://%s.json" % name
+	return FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+
+
+func keepText(_id: int, name: String, text: String) -> String:
+	var file := FileAccess.open("user://%s.json" % name, FileAccess.WRITE)
+	if not file:
+		return JSON.stringify({"ok": false, "code": "folder_unavailable"})
+	file.store_string(text)
+	return JSON.stringify({"ok": true})
+
+
 ## shader.gallery's list, from the copy of the site in `--shader-gallery=DIR` (its `manifest.json`, then a folder per
 ## shader); out of reach without one: only the plugin goes on the network.
 func galleryShaders(_id: int) -> String:
@@ -665,6 +684,10 @@ func useDemoLibrary(id: int, games: int, platform_id: String) -> String:
 		else _on_one_shelf(_with_games(demo_library(), games), platform_id)
 	_with_variants(made, _variants())
 	_current = made
+	# With `--demo-apps`, the Android console stands on the ring from the start, every made-up app on it.
+	if Diagnostics.flag("demo-apps") and not _apps.is_used():
+		_set_up(DesktopApps.PLATFORM, {})
+		return JSON.stringify(_apps.choose(made, _apps.every()))
 	return JSON.stringify({"ok": true, "library": made})
 
 

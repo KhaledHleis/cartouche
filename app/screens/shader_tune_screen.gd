@@ -76,11 +76,11 @@ func _fill() -> void:
 	for knob in _shader.glsl().knobs:
 		_slide(knob.label, knob, _shader.value_of(knob), func(value: float) -> void: _shader.values[knob.uniform] = value)
 	var colours := OwnShader.COLOURS.keys()
-	_slide(tr("Colours"), _along(Vector4(0.0, colours.size() - 1.0, 1.0, 0.0)), colours.find(_shader.colour),
+	_slide(tr("Colours"), GlslSource.Knob.along(Vector4(0.0, colours.size() - 1.0, 1.0, 0.0)), colours.find(_shader.colour),
 		func(value: float) -> void: _shader.colour = colours[roundi(value)], PackedStringArray(OwnShader.COLOURS.values()))
 	if Backdrop.veil:
-		_slide(tr("Speed"), _along(OwnShader.PACE), _shader.pace, func(value: float) -> void: _shader.pace = value)
-	_slide(tr("Strength"), _along(OwnShader.STRENGTH), _shader.strength, func(value: float) -> void: _shader.strength = value)
+		_slide(tr("Speed"), GlslSource.Knob.along(OwnShader.PACE), _shader.pace, func(value: float) -> void: _shader.pace = value)
+	_slide(tr("Strength"), GlslSource.Knob.along(OwnShader.STRENGTH), _shader.strength, func(value: float) -> void: _shader.strength = value)
 	_act(VARIATION, tr("Save as a variation"))
 	_act(_RESET, tr("Put everything back"))
 	_act(REMOVE, tr("Remove this shader"))
@@ -128,12 +128,3 @@ func _push() -> void:
 	var row := get_viewport().gui_get_focus_owner() as SliderRow
 	if row and phase == Phase.LIVE:
 		row.push(_way.direction)
-
-
-static func _along(range_of: Vector4) -> GlslSource.Knob:
-	var knob := GlslSource.Knob.new()
-	knob.low = range_of.x
-	knob.high = range_of.y
-	knob.step = range_of.z
-	knob.start = range_of.w
-	return knob

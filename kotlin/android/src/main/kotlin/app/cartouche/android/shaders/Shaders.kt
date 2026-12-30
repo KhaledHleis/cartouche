@@ -12,6 +12,8 @@ import app.cartouche.android.storage.StorageFailure
 import app.cartouche.android.storage.read
 import app.cartouche.android.storage.write
 import arrow.core.Either
+import arrow.core.Option
+import arrow.core.firstOrNone
 import arrow.core.getOrElse
 import arrow.core.raise.Raise
 import arrow.core.raise.catch
@@ -42,6 +44,22 @@ internal class ShaderStore(file: File) {
     fun keep(text: String): Either<StorageFailure, Unit> {
         atomic.baseFile.parentFile.toOption().onSome { it.mkdirs() }
         return atomic.write(text)
+    }
+}
+
+/**
+ * The other texts the app's shell writes and reads alone, kept as the shaders are ([ShaderStore]), each in its own
+ * [file]: how each console's games stand (`shelf_looks.gd`) and the player's folders (`game_folders.gd`), which name
+ * games by their id. A folder may name a game that is not in the library now: its card may be out.
+ */
+internal enum class ShellText(val file: String) {
+    LOOKS("looks.json"),
+    FOLDERS("folders.json"),
+    ;
+
+    companion object {
+        /** The text the shell calls [name], its own in lower case. */
+        fun of(name: String): Option<ShellText> = entries.firstOrNone { it.name.lowercase() == name }
     }
 }
 

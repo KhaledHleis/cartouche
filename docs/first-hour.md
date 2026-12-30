@@ -43,7 +43,9 @@ Every press is an InputMap action of `app/project.godot`, with a key beside its 
 | B | Backspace | back |
 | X | X | properties of the console or game; on the ring, edit |
 | Y | Y | settings |
-| L1, R1 | Q, E | the letter before and after in the games; zoom in a close-up; R1 held with up, the server's shelf |
+| L1, R1 | Q, E | the letter before and after in the search; zoom in a close-up; R1 held with up, the server's shelf |
+| L1 | F | on the consoles, the player's folders and the device's apps; on a game, the folders to put it in |
+| Select | G | on the games, the sliders of their size, their space and the Android tiles' material |
 | L2, R2 | Z, C | the games of the console before and after |
 | right stick | I, J, K, L | turn the console or the game |
 | R3 | O | bring the game or the box close |

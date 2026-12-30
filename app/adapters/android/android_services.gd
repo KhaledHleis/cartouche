@@ -544,6 +544,21 @@ func keep_shaders(text: String) -> Result:
 	return Result.new(await _request(&"keepShaders", [text]))
 
 
+## The text [param named] ([constant ShelfLooks.TEXT], [constant GameFolders.TEXT]) as [method keep_text] was given it, at
+## once: the first shelf shown is laid out by it.
+func kept_text(named: StringName) -> String:
+	return _query(&"keptText", [String(named)], "")
+
+
+func keep_text(named: StringName, text: String) -> Result:
+	return Result.new(await _request(&"keepText", [String(named), text]))
+
+
+## Opens the app [param component] (as [method installed_apps] names it), on the Android console or not.
+func open_app(component: String) -> Result:
+	return Result.new(await _request(&"openApp", [component]))
+
+
 ## Opens the system's picker on files, for a shader; cancelled when the user leaves the picker.
 func pick_shader() -> ShaderText:
 	return ShaderText.new(await _request(&"pickShader"))

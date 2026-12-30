@@ -50,7 +50,7 @@ static func disagreement(carousel: Carousel) -> String:
 		return ""
 	var screen := carousel.screen()
 	var games := screen in [Carousel.Screen.GAMES, Carousel.Screen.PROPERTIES, Carousel.Screen.SHELF, Carousel.Screen.CLOSE_UP,
-		Carousel.Screen.GAME_CLOSE_UP]
+		Carousel.Screen.GAME_CLOSE_UP, Carousel.Screen.LOOK]
 	var wrong: Array[String] = []
 	if (parts["consoles"] == "behind") != games:
 		wrong.append("the consoles %s" % parts["consoles"])

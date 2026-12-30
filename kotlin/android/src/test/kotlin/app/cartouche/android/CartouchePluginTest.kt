@@ -548,4 +548,33 @@ class CartouchePluginTest {
         withClue(restored) { restored.text("ok") shouldBe "true" }
         h.done()
     }
+
+    @Test
+    fun `any app of the device opens, with no Android console, and one that is gone is told`() {
+        install(player, Color.RED)
+        val h = Plugin()
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        h.hostedBy(activity)
+        h.offered().text("chosen") shouldBe "false"
+        h.answerTo { h.plugin.openApp(it, player.flattenToString()) }.text("ok") shouldBe "true"
+        val opened = shadowOf(activity).nextStartedActivity.shouldNotBeNull()
+        opened.component shouldBe player
+        opened.action shouldBe Intent.ACTION_MAIN
+        h.answerTo { h.plugin.openApp(it, "org.example.absent/.Main") }.text("code") shouldBe "not_installed"
+        h.answerTo { h.plugin.openApp(it, "nonsense") }.text("ok") shouldBe "false"
+        h.done()
+    }
+
+    @Test
+    fun `the shell's looks and folders are kept apart, and a text it does not have is refused`() {
+        val h = Plugin()
+        h.plugin.keptText("folders") shouldBe ""
+        h.answerTo { h.plugin.keepText(it, "folders", "{\"folders\":[]}") }.text("ok") shouldBe "true"
+        h.answerTo { h.plugin.keepText(it, "looks", "{}") }.text("ok") shouldBe "true"
+        h.plugin.keptText("folders") shouldBe "{\"folders\":[]}"
+        h.plugin.keptText("looks") shouldBe "{}"
+        h.plugin.keptText("library") shouldBe ""
+        h.answerTo { h.plugin.keepText(it, "library", "{}") }.text("code") shouldBe "invalid_request"
+        h.done()
+    }
 }

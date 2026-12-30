@@ -8,6 +8,7 @@ extends Control
 const _PRESSES: Dictionary[StringName, JoyButton] = {
 	&"a": JOY_BUTTON_A, &"b": JOY_BUTTON_B, &"x": JOY_BUTTON_X, &"y": JOY_BUTTON_Y, &"start": JOY_BUTTON_START,
 	&"l1": JOY_BUTTON_LEFT_SHOULDER, &"r1": JOY_BUTTON_RIGHT_SHOULDER, &"r3": JOY_BUTTON_RIGHT_STICK,
+	&"select": JOY_BUTTON_BACK,
 }
 
 ## The button, as [method Controls.mark] names it.

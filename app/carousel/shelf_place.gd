@@ -13,6 +13,9 @@ var shown: LabelledModel
 ## Which of the row's arrangements last showed a game here: an older one than the latest, the place is free.
 var arranged := 0
 var layout: GamesLayout
+## How the player set the shelf, and what an app's tile is made of ([method take_look]).
+var look := ShelfLook.new()
+var finish := TileFinish.new()
 var lit: StudioLights.Rig
 var blank: StudioLights.Rig
 ## One view per place, kept while the place lives: a place is reused by the games of the row, not
@@ -54,9 +57,20 @@ func use_model(model: PackedScene) -> void:
 		if not made.visible:
 			made.clear_label()
 	var medium := ConsoleManifest.folder_of(model)
-	layout = GamesLayout.new(medium)
+	layout = GamesLayout.new(medium, look)
+	shown.dress(finish)
 	lit = StudioLights.rig_of(medium, &"games")
 	blank = StudioLights.rig_of(medium, &"games", true)
+
+
+## Stands its game as [param shelf] says from now on, an app's tile made of [param tile].
+func take_look(shelf: ShelfLook, tile: TileFinish) -> void:
+	look = shelf
+	finish = tile
+	if shown:
+		var model: PackedScene = _models.find_key(shown)
+		layout = GamesLayout.new(ConsoleManifest.folder_of(model), look)
+		shown.dress(finish)
 
 
 ## Told at every frame the place is not drawn: only a view still drawn is sent to the renderer. [param keep], a

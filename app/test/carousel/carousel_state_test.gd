@@ -17,8 +17,8 @@ const PRESSED: Array[Screen] = [Screen.CONSOLES, Screen.GAMES, Screen.GAME_CLOSE
 ## The holders under which the carousel shows.
 const SHOWN: Array[Holder] = [Holder.CAROUSEL]
 const ACTIONS: Array[StringName] = [&"ui_accept", &"screen_back", &"open_properties", &"open_settings", &"ui_up",
-	&"ui_down", &"carousel_left", &"carousel_right", &"previous_letter", &"box_close_up", &"console_next"]
-const EVERY_FACT := 8192
+	&"ui_down", &"carousel_left", &"carousel_right", &"previous_letter", &"box_close_up", &"console_next", &"open_folders", &"open_look"]
+const EVERY_FACT := 16384
 
 
 func test_the_carousel_takes_what_each_rule_says_on_every_screen_under_every_holder_whatever_is_under_way() -> void:
@@ -69,7 +69,7 @@ func test_what_is_under_way_and_what_is_known_are_told_flag_by_flag_whatever_els
 			(known & Fact.FILTERED) != 0, (known & Fact.MOVED) != 0, (known & Fact.HELD) != 0, (known & Fact.UP_HELD) != 0,
 			(known & Fact.BALL_OPEN) != 0, (known & Fact.SEVERAL) != 0, (known & Fact.SHELF_HELD) != 0,
 			(known & Fact.ON_SERVER) != 0, (known & Fact.CHOSEN) != 0, (known & Fact.ON_RING) != 0,
-			(known & Fact.SWITCHED) != 0)).is_equal(known)
+			(known & Fact.SWITCHED) != 0, (known & Fact.IN_FOLDER) != 0)).is_equal(known)
 
 
 func test_the_carousel_shows_under_the_holders_that_let_the_stick_turn_the_console_and_no_other() -> void:
@@ -97,7 +97,8 @@ func test_the_consoles_stand_in_front_on_their_screen_and_their_edit_and_the_gam
 		assert_bool(CarouselState.front(screen) == Front.CONSOLES).override_failure_message(named) \
 			.is_equal(screen in [Screen.CONSOLES, Screen.CONSOLE_EDIT])
 		assert_bool(CarouselState.front(screen) == Front.GAMES).override_failure_message(named) \
-			.is_equal(screen in [Screen.GAMES, Screen.PROPERTIES, Screen.SHELF, Screen.CLOSE_UP, Screen.GAME_CLOSE_UP])
+			.is_equal(screen in [Screen.GAMES, Screen.PROPERTIES, Screen.SHELF, Screen.CLOSE_UP, Screen.GAME_CLOSE_UP,
+				Screen.LOOK])
 
 
 func test_every_screen_leads_somewhere_is_reached_from_the_consoles_and_a_move_between_the_two_has_one_end() -> void:
@@ -113,14 +114,15 @@ func test_every_screen_leads_somewhere_is_reached_from_the_consoles_and_a_move_b
 	for screen: Screen in screens:
 		assert_array(_after(screen)).override_failure_message("%s leads nowhere" % Screen.keys()[screen]).is_not_empty()
 		assert_bool(CarouselState.follows(screen, screen)).is_false()
-	assert_array(_after(Screen.CONSOLES)).is_equal([Screen.ENTERING, Screen.CONSOLE_EDIT, Screen.ORDER, Screen.SERVER])
+	assert_array(_after(Screen.CONSOLES)).is_equal([Screen.ENTERING, Screen.GAMES, Screen.CONSOLE_EDIT, Screen.ORDER,
+		Screen.SERVER])
 	assert_array(_after(Screen.GAMES)).is_equal([Screen.CONSOLES, Screen.LEAVING, Screen.PROPERTIES, Screen.SHELF,
-		Screen.GAME_CLOSE_UP])
+		Screen.GAME_CLOSE_UP, Screen.LOOK])
 	assert_array(_after(Screen.ENTERING)).is_equal([Screen.GAMES])
 	assert_array(_after(Screen.LEAVING)).is_equal([Screen.CONSOLES])
 	assert_array(_after(Screen.SHELF)).is_equal([Screen.GAMES, Screen.CLOSE_UP])
 	for back: Screen in [Screen.PROPERTIES, Screen.CONSOLE_EDIT, Screen.ORDER, Screen.SERVER, Screen.CLOSE_UP,
-			Screen.GAME_CLOSE_UP]:
+			Screen.GAME_CLOSE_UP, Screen.LOOK]:
 		assert_int(_after(back).size()).is_equal(1)
 		var came_from: Screen = _after(back)[0]
 		assert_bool(CarouselState.follows(came_from, back)).is_true()
@@ -284,6 +286,22 @@ func test_each_button_means_what_its_screen_says_and_the_first_rule_that_matches
 		[Screen.CONSOLES, &"console_next", true, several | Fact.SWITCHED, Command.NONE],
 		[Screen.CLOSE_UP, &"console_next", true, several | Fact.SWITCHED, Command.NONE],
 		[Screen.SERVER, &"console_next", true, several | Fact.SWITCHED, Command.NONE],
+		# L1 opens the folders from the ring and puts a game in some; Select opens the sliders of the shelf shown.
+		[Screen.CONSOLES, &"open_folders", true, empty, Command.FOLDERS],
+		[Screen.GAMES, &"open_folders", true, games, Command.PUT_IN_FOLDERS],
+		[Screen.GAMES, &"open_folders", true, empty, Command.NONE],
+		[Screen.GAMES, &"open_look", true, games, Command.LOOK],
+		[Screen.GAMES, &"open_look", true, empty, Command.NONE],
+		[Screen.CONSOLES, &"open_look", true, games, Command.NONE],
+		[Screen.SHELF, &"open_folders", true, games, Command.NONE],
+		# A folder's games have no console beside them, no server's boxes above and no search; the rest is as elsewhere.
+		[Screen.GAMES, &"console_next", true, several | Fact.SWITCHED | Fact.IN_FOLDER, Command.NONE],
+		[Screen.GAMES, &"ui_down", true, games | Fact.IN_FOLDER, Command.NONE],
+		[Screen.GAMES, &"ui_up", true, games | Fact.SHELF_HELD | Fact.ON_SERVER | Fact.IN_FOLDER, Command.NONE],
+		[Screen.GAMES, &"ui_up", true, games | Fact.IN_FOLDER, Command.TOSS],
+		[Screen.GAMES, &"ui_accept", true, games | Fact.IN_FOLDER, Command.LAUNCH],
+		[Screen.GAMES, &"screen_back", true, games | Fact.IN_FOLDER, Command.LEAVE],
+		[Screen.GAMES, &"open_folders", true, games | Fact.IN_FOLDER, Command.PUT_IN_FOLDERS],
 		# The order of the rules.
 		[Screen.GAMES, &"open_settings", true, games | Fact.RIBBON_OPEN, Command.TO_SEARCH],
 		[Screen.CONSOLES, &"ui_accept", true, games | Fact.RIBBON_OPEN, Command.ENTER],

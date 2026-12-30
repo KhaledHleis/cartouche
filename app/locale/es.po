@@ -1095,3 +1095,153 @@ msgstr "Esto no es un fragment shader GLSL"
 
 msgid "This shader does not work on this device"
 msgstr "Este shader no funciona en este dispositivo"
+
+msgid "Folders and apps"
+msgstr "Carpetas y apps"
+
+msgid "Folders"
+msgstr "Carpetas"
+
+msgid "Look"
+msgstr "Aspecto"
+
+msgid "Put in a folder"
+msgstr "Poner en una carpeta"
+
+msgid "A folder holds games of any console, and apps"
+msgstr "Una carpeta reúne juegos de cualquier consola y apps"
+
+msgid "All apps"
+msgstr "Todas las apps"
+
+msgid "On this device"
+msgstr "En este dispositivo"
+
+msgid "New folder"
+msgstr "Carpeta nueva"
+
+msgid "Its name"
+msgstr "Su nombre"
+
+msgid "Put in"
+msgstr "Poner"
+
+msgid "Take out"
+msgstr "Quitar"
+
+msgid "Rename"
+msgstr "Cambiar el nombre"
+
+msgid "Next console"
+msgstr "Consola siguiente"
+
+msgid "Delete the folder"
+msgstr "Eliminar la carpeta"
+
+msgid "All consoles"
+msgstr "Todas las consolas"
+
+msgid "Press again to delete the folder: its games stay in their consoles"
+msgstr "Pulsa otra vez para eliminar la carpeta: los juegos siguen en sus consolas"
+
+msgid "Put on the console"
+msgstr "Poner en la consola"
+
+msgid "Take off the console"
+msgstr "Quitar de la consola"
+
+msgid "Every folder"
+msgstr "Todas las carpetas"
+
+msgid "The look of this shelf could not be kept."
+msgstr "No se ha podido guardar el aspecto de esta estantería."
+
+msgid "Size"
+msgstr "Tamaño"
+
+msgid "Spacing"
+msgstr "Separación"
+
+msgid "Material"
+msgstr "Material"
+
+msgid "Your own"
+msgstr "El tuyo"
+
+msgid "Hue"
+msgstr "Tono"
+
+msgid "Colour"
+msgstr "Color"
+
+msgid "Brightness"
+msgstr "Brillo"
+
+msgid "Glossiness"
+msgstr "Lustre"
+
+msgid "Metal"
+msgstr "Metal"
+
+msgid "Varnish"
+msgstr "Barniz"
+
+msgid "Glow"
+msgstr "Resplandor"
+
+msgid "Thickness"
+msgstr "Grosor"
+
+msgid "Icon size"
+msgstr "Tamaño del icono"
+
+msgid "Icon glossiness"
+msgstr "Lustre del icono"
+
+msgid "Icon varnish"
+msgstr "Barniz del icono"
+
+msgid "Plastic"
+msgstr "Plástico"
+
+msgid "Matte"
+msgstr "Mate"
+
+msgid "Piano black"
+msgstr "Negro piano"
+
+msgid "Steel"
+msgstr "Acero"
+
+msgid "Gold"
+msgstr "Oro"
+
+msgid "Copper"
+msgstr "Cobre"
+
+msgid "Candy"
+msgstr "Caramelo"
+
+msgid "Car paint"
+msgstr "Pintura de coche"
+
+msgid "Neon"
+msgstr "Neón"
+
+msgid "{count} item"
+msgid_plural "{count} items"
+msgstr[0] "{count} elemento"
+msgstr[1] "{count} elementos"
+
+msgid "{count} item in the folder"
+msgid_plural "{count} items in the folder"
+msgstr[0] "{count} elemento en la carpeta"
+msgstr[1] "{count} elementos en la carpeta"
+
+msgid "{count} app on the device"
+msgid_plural "{count} apps on the device"
+msgstr[0] "{count} app en el dispositivo"
+msgstr[1] "{count} apps en el dispositivo"
+
+msgid "Open"
+msgstr "Abrir"

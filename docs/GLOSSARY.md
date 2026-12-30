@@ -50,6 +50,9 @@ entry names the type or file that holds it.
 - **Facts**: what a game file's bytes say about which game it is: a serial, a print, or nothing (`FileFacts`).
 - **Fingerprint**: a hash of what launch steps are tuned on (a console's dimensions and moving parts), carried in
   `launch.json` as `model_hash` (`ConsoleModel.fingerprint`).
+- **Finish**: what the tiles of the Android apps are made of, as the player set it (`TileFinish`).
+- **Folder**: the player's own set of games of any console and apps (`GameFolder`), shown on the games row; a console's
+  folder of files is its setup's.
 - **Frost**: the translucent Studio material, for pieces over the backdrop: the top bar's pills and the hint row.
 - **Game**: one entry of the library, one or more discs (files) (`Game`).
 - **Games screen**: one platform's shelf of games, the selected one in the middle (`ShelfRow`). L2 and R2 go straight
@@ -77,6 +80,8 @@ entry names the type or file that holds it.
 - **Lit key**: a key of the ribbon that would still find a game if typed.
 - **Logo**: a console's mark in a fixed slot of a screen (`LogoView`, `app/studio/logos/<slot>/<folder>.png`), or one
   printed on its model (an SVG of its folder).
+- **Look**: how the games of one console, or of the folders, stand on the games row, their size and the room between
+  them (`ShelfLook`), set with sliders (`LookPanel`, the screen `LOOK`).
 - **Manifest**: a console's `console.tres` (`ConsoleManifest`) or a medium's `medium.tres` (`MediumManifest`).
 - **Medium**: the physical object a game comes on, one folder and model each (`ps2_dvd`, `nes_cart`), chosen by its
   platform's profile and its region (`MediaRule`).

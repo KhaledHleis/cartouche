@@ -18,6 +18,18 @@ follows [Keep a Changelog](https://keepachangelog.com).
 - Your own background shaders (Settings, Background, Your shaders): browse shader.gallery, open a GLSL file or paste one,
   move the sliders its author gave it, its colours, speed and strength, and save what you made as a variation.
 - Five more themes: Midnight, Pine, Plum, Blossom and Mint (Settings, Theme).
+- Your own folders, from the consoles screen (L1): games of any console and Android apps side by side, the same one in as
+  many folders as you like. L1 on a game puts it in your folders. A folder that holds only apps stands on the Android
+  shelf too, after the apps.
+- Every app of your device in one place (L1 on the consoles screen, All apps): A opens any of them, the Play Store
+  included; X puts it on the Android console or takes it off.
+- The size of the games and the space between them, for each console (Select on its games).
+- What the tiles of your Android apps are made of (Select on them): nine materials to start from, then hue, colour,
+  brightness, glossiness, metal, varnish, glow and thickness, and the size and shine of the icon.
+
+### Changed
+
+- The tiles of the Android apps are about a third smaller, and stand closer together.
 
 ### Fixed
 
